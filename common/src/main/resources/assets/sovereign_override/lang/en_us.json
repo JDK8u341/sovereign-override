@@ -1,0 +1,8 @@
+{
+  "key.categories.sovereign_override": "Sovereign Override",
+  "key.sovereign_override.ascend": "Protocol: Ascend (Toggle)",
+  "key.sovereign_override.strip": "Deprivilege Target",
+  "key.sovereign_override.purge": "Conceptual Purge Target",
+  "entity.sovereign_override.test_horror_dummy": "Apex Horror Dummy [Test]",
+  "message.sovereign_override.denied": "[SOVEREIGN] Authorization denied by server policy."
+}

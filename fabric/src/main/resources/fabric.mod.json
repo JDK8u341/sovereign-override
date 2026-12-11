@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "sovereign_override",
+  "version": "${version}",
+  "name": "${mod_name}",
+  "description": "${description}",
+  "authors": [
+    "${mod_author}"
+  ],
+  "contact": {
+    "homepage": "https://github.com/JDK8u341/sovereign-override",
+    "sources": "https://github.com/JDK8u341/sovereign-override",
+    "issues": "https://github.com/JDK8u341/sovereign-override/issues"
+  },
+  "license": "${license}",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "com.sovereign.override.fabric.SovereignOverrideFabric"
+    ],
+    "client": [
+      "com.sovereign.override.fabric.client.SovereignOverrideFabricClient"
+    ]
+  },
+  "mixins": [
+    "${mod_id}.mixins.json",
+    "${mod_id}.fabric.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.15.0",
+    "fabric-api": "*",
+    "minecraft": "${minecraft_version}",
+    "java": ">=17"
+  }
+}

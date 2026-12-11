@@ -1,0 +1,24 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.sovereign.override.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "refmap": "${mod_id}.refmap.json",
+  "mixins": [
+    "accessor.EntityAccessor",
+    "accessor.LivingEntityAccessor",
+    "accessor.ServerLevelAccessor",
+    "accessor.SynchedEntityDataAccessor",
+    "EntityDefenseMixin",
+    "InventoryDefenseMixin",
+    "LivingEntityDefenseMixin",
+    "ServerGamePacketListenerDefenseMixin",
+    "ServerLevelControlMixin",
+    "ServerPlayerDefenseMixin",
+    "SynchedEntityDataDefenseMixin"
+  ],
+  "client": [],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

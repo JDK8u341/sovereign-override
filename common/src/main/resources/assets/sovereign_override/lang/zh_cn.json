@@ -1,0 +1,8 @@
+{
+  "key.categories.sovereign_override": "主权覆写 (Sovereign Override)",
+  "key.sovereign_override.ascend": "降临协议：开启 / 关闭",
+  "key.sovereign_override.strip": "底层剥权（锁定目标）",
+  "key.sovereign_override.purge": "概念抹除（硬摘除目标）",
+  "entity.sovereign_override.test_horror_dummy": "终极测试恐怖靶怪",
+  "message.sovereign_override.denied": "[主权覆写] 服务端权限策略拒绝了本次调用。"
+}

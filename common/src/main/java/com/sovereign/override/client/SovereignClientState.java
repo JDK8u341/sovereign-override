@@ -1,0 +1,92 @@
+package com.sovereign.override.client;
+
+import com.sovereign.override.defense.TelemetryType;
+
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Deque;
+import java.util.List;
+
+/**
+ * Client-side synced Sovereign state and sleek telemetry notification queue.
+ */
+public final class SovereignClientState {
+    private static final int MAX_TOASTS = 5;
+    private static final long TOAST_LIFETIME_MS = 3800L;
+
+    private static volatile boolean ascended = false;
+    private static volatile boolean phaseWalk = false;
+    private static volatile boolean sandevistanActive = false;
+    private static volatile float overrideCharge = 0.0F;
+    private static volatile long lastCrimsonFlashMs = 0L;
+
+    private static final Deque<TelemetryToast> TOASTS = new ArrayDeque<>();
+
+    private SovereignClientState() {}
+
+    public record TelemetryToast(TelemetryType type, String detail, int count, long createdMs) {}
+
+    public static void applyServerSync(boolean isAscended, boolean isPhaseWalk, boolean isSandevistan, float charge) {
+        ascended = isAscended;
+        phaseWalk = isPhaseWalk;
+        sandevistanActive = isSandevistan;
+        overrideCharge = charge;
+    }
+
+    public static void pushTelemetry(TelemetryType type, String detail, int count) {
+        long now = System.currentTimeMillis();
+        if (type.isCrimsonAlert()) {
+            lastCrimsonFlashMs = now;
+        }
+        synchronized (TOASTS) {
+            TOASTS.addFirst(new TelemetryToast(type, detail, count, now));
+            while (TOASTS.size() > MAX_TOASTS) {
+                TOASTS.removeLast();
+            }
+        }
+    }
+
+    public static List<TelemetryToast> snapshotActiveToasts() {
+        long now = System.currentTimeMillis();
+        List<TelemetryToast> out = new ArrayList<>();
+        synchronized (TOASTS) {
+            TOASTS.removeIf(t -> now - t.createdMs() > TOAST_LIFETIME_MS);
+            out.addAll(TOASTS);
+        }
+        return out;
+    }
+
+    public static boolean isAscended() {
+        return ascended;
+    }
+
+    public static boolean isPhaseWalk() {
+        return phaseWalk;
+    }
+
+    public static boolean isSandevistanActive() {
+        return sandevistanActive;
+    }
+
+    public static float getOverrideCharge() {
+        return overrideCharge;
+    }
+
+    public static float getCrimsonFlashAlpha() {
+        long dt = System.currentTimeMillis() - lastCrimsonFlashMs;
+        if (dt < 0 || dt > 320L) {
+            return 0.0F;
+        }
+        return 1.0F - (dt / 320.0F);
+    }
+
+    public static void reset() {
+        ascended = false;
+        phaseWalk = false;
+        sandevistanActive = false;
+        overrideCharge = 0.0F;
+        synchronized (TOASTS) {
+            TOASTS.clear();
+        }
+    }
+}
