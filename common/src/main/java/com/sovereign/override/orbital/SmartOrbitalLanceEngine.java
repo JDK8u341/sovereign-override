@@ -114,11 +114,11 @@ public final class SmartOrbitalLanceEngine {
             RealitySnapshotManager.beginSnapshot(level);
             TelemetryBus.reportAction(player, TelemetryType.WRATH_OF_HEAVEN,
                     plan.obstructed()
-                            ? "OBSTRUCTION DETECTED :: EXECUTING WRATH OF HEAVEN (" + splitEntities.size() + " TARGETS)"
-                            : "WRATH OF HEAVEN AUTHORIZED (" + splitEntities.size() + " TARGETS)");
+                            ? "检测到密闭障碍 · 触发天道的怒火（锁定 " + splitEntities.size() + " 目标）"
+                            : "天道的怒火已授权发射（锁定 " + splitEntities.size() + " 目标）");
         } else {
             TelemetryBus.reportAction(player, TelemetryType.ORBITAL_LOCK,
-                    "SMART GUIDED LANCE (" + plan.spineWaypoints().size() + " NODES -> " + splitEntities.size() + " SPLIT)");
+                    "智能绕障天基光矛（" + plan.spineWaypoints().size() + " 节点 → " + splitEntities.size() + " 束分击）");
         }
 
         int beamId = NEXT_BEAM_ID.getAndIncrement();

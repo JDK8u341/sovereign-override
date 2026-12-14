@@ -6,22 +6,22 @@ package com.sovereign.override.core;
  */
 public enum QuickhackProtocol {
     // --- Entity-Targeted Protocols (queueable up to 4 chained combos!) ---
-    DEPRIVILEGE(TargetContext.ENTITY, "DEPRIVILEGE", "protocol.sovereign_override.deprivilege", false, SovereignFeature.DEPRIVILEGE),
-    HIJACK_FREEZE(TargetContext.ENTITY, "AI::FREEZE", "protocol.sovereign_override.hijack_freeze", false, SovereignFeature.AI_HIJACK),
-    HIJACK_FLEE(TargetContext.ENTITY, "AI::PANIC_FLEE", "protocol.sovereign_override.hijack_flee", false, SovereignFeature.AI_HIJACK),
-    HIJACK_INFIGHT(TargetContext.ENTITY, "AI::INFIGHT", "protocol.sovereign_override.hijack_infight", false, SovereignFeature.AI_HIJACK),
-    GRAV_SLAM(TargetContext.ENTITY, "GRAV::SLAM", "protocol.sovereign_override.grav_slam", false, SovereignFeature.SANDEVISTAN),
-    ORBITAL_LANCE(TargetContext.ENTITY, "ORBITAL::LANCE", "protocol.sovereign_override.orbital_lance", false, SovereignFeature.ORBITAL_LANCE),
-    WRATH_OF_HEAVEN(TargetContext.ENTITY, "WRATH::HEAVEN", "protocol.sovereign_override.wrath_of_heaven", true, SovereignFeature.WRATH_OF_HEAVEN),
-    EXECUTION_PURGE(TargetContext.ENTITY, "EXEC::PURGE", "protocol.sovereign_override.execution_purge", true, SovereignFeature.EXECUTION),
+    DEPRIVILEGE(TargetContext.ENTITY, "底层剥权", "protocol.sovereign_override.deprivilege", false, SovereignFeature.DEPRIVILEGE),
+    HIJACK_FREEZE(TargetContext.ENTITY, "AI定身", "protocol.sovereign_override.hijack_freeze", false, SovereignFeature.AI_HIJACK),
+    HIJACK_FLEE(TargetContext.ENTITY, "恐惧逃窜", "protocol.sovereign_override.hijack_flee", false, SovereignFeature.AI_HIJACK),
+    HIJACK_INFIGHT(TargetContext.ENTITY, "挑拨互殴", "protocol.sovereign_override.hijack_infight", false, SovereignFeature.AI_HIJACK),
+    GRAV_SLAM(TargetContext.ENTITY, "引力砸击", "protocol.sovereign_override.grav_slam", false, SovereignFeature.SANDEVISTAN),
+    ORBITAL_LANCE(TargetContext.ENTITY, "天基光矛", "protocol.sovereign_override.orbital_lance", false, SovereignFeature.ORBITAL_LANCE),
+    WRATH_OF_HEAVEN(TargetContext.ENTITY, "天道的怒火", "protocol.sovereign_override.wrath_of_heaven", true, SovereignFeature.WRATH_OF_HEAVEN),
+    EXECUTION_PURGE(TargetContext.ENTITY, "贴脸处决", "protocol.sovereign_override.execution_purge", true, SovereignFeature.EXECUTION),
 
     // --- Sky / Open-Air Self & World Directives (instant execute/toggle) ---
-    TRUE_SIGHT_SWEEP(TargetContext.WORLD, "REALITY::SCAN", "protocol.sovereign_override.true_sight_sweep", false, SovereignFeature.ASCEND),
-    TOGGLE_PHASE_WALK(TargetContext.WORLD, "PHASE::WALK", "protocol.sovereign_override.phase_walk", false, SovereignFeature.SANDEVISTAN),
-    TOGGLE_SANDEVISTAN(TargetContext.WORLD, "SANDEVISTAN", "protocol.sovereign_override.sandevistan", false, SovereignFeature.SANDEVISTAN),
-    TOGGLE_STEALTH_FLIGHT(TargetContext.WORLD, "SOVEREIGN::FLIGHT", "protocol.sovereign_override.stealth_flight", false, SovereignFeature.ASCEND),
-    REALITY_ROLLBACK(TargetContext.WORLD, "REALITY::ROLLBACK", "protocol.sovereign_override.reality_rollback", false, SovereignFeature.REALITY_ROLLBACK),
-    TRACE_RECENT_HOSTILE(TargetContext.WORLD, "TRACE::SMITE", "protocol.sovereign_override.trace_hostile", true, SovereignFeature.ORBITAL_LANCE);
+    TRUE_SIGHT_SWEEP(TargetContext.WORLD, "现实重构波", "protocol.sovereign_override.true_sight_sweep", false, SovereignFeature.ASCEND),
+    TOGGLE_PHASE_WALK(TargetContext.WORLD, "相位穿墙", "protocol.sovereign_override.phase_walk", false, SovereignFeature.SANDEVISTAN),
+    TOGGLE_SANDEVISTAN(TargetContext.WORLD, "斯安威斯坦", "protocol.sovereign_override.sandevistan", false, SovereignFeature.SANDEVISTAN),
+    TOGGLE_STEALTH_FLIGHT(TargetContext.WORLD, "主权浮空", "protocol.sovereign_override.stealth_flight", false, SovereignFeature.ASCEND),
+    REALITY_ROLLBACK(TargetContext.WORLD, "现实回滚", "protocol.sovereign_override.reality_rollback", false, SovereignFeature.REALITY_ROLLBACK),
+    TRACE_RECENT_HOSTILE(TargetContext.WORLD, "溯源反杀", "protocol.sovereign_override.trace_hostile", true, SovereignFeature.ORBITAL_LANCE);
 
     public enum TargetContext {
         ENTITY,

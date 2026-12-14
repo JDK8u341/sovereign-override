@@ -39,8 +39,8 @@ public final class ShatterOverlayRenderer {
             g.fill(0, 3, 3, sh - 3, borderCol);
             g.fill(sw - 3, 3, sw, sh - 3, borderCol);
 
-            String title = "[ CRITICAL THREAT DETECTED // LETHAL STATE SUSPENDED ]";
-            String sub = "PRESS [ R ] TO SHATTER DEATH & REVOKE REALITY";
+            String title = "[ 检测到致命威胁 // 死亡状态已冻结 ]";
+            String sub = "按下 [ R ] 击碎死亡界面 · 强行夺回现实";
             int boxW = Math.max(font.width(title), font.width(sub)) + 28;
             int bx = sw / 2 - boxW / 2;
             int by = (int) (sh * 0.64F);

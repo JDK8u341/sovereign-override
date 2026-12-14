@@ -39,7 +39,7 @@ public abstract class SynchedEntityDataDefenseMixin {
                 if (player instanceof ServerPlayer sp) {
                     CallerInspector.CallerOrigin origin = CallerInspector.identifyExternalCaller();
                     TelemetryBus.reportIntercept(sp, TelemetryType.BLOCKED_HEALTH_TAMPER,
-                            "SynchedEntityData[HP=" + String.format("%.1f", newHp) + "]", origin, 12.0F);
+                            "拦截底层同步数据篡改血量(" + String.format("%.1f", newHp) + ")", origin, 12.0F);
                 }
                 ci.cancel();
             }

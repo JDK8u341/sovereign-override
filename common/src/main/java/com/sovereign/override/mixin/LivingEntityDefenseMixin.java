@@ -38,7 +38,7 @@ public abstract class LivingEntityDefenseMixin {
                 if (player instanceof ServerPlayer sp) {
                     CallerInspector.CallerOrigin origin = CallerInspector.identifyExternalCaller();
                     TelemetryBus.reportIntercept(sp, TelemetryType.BLOCKED_KILL,
-                            "hurt(" + String.format("%.1f", amount) + ")", origin, 4.0F);
+                            "拦截伤害(" + String.format("%.1f", amount) + ")", origin, 4.0F);
                 }
                 cir.setReturnValue(false);
                 return;
@@ -63,7 +63,7 @@ public abstract class LivingEntityDefenseMixin {
                     if (player instanceof ServerPlayer sp) {
                         CallerInspector.CallerOrigin origin = CallerInspector.identifyExternalCaller();
                         TelemetryBus.reportIntercept(sp, TelemetryType.BLOCKED_HEALTH_TAMPER,
-                                "setHealth(" + String.format("%.1f", health) + ")", origin, 10.0F);
+                                "拦截强改血量(" + String.format("%.1f", health) + ")", origin, 10.0F);
                     }
                     ci.cancel();
                 }
@@ -87,7 +87,7 @@ public abstract class LivingEntityDefenseMixin {
                 SovereignInternalContext.runTrusted(() -> player.setHealth(player.getMaxHealth()));
                 if (player instanceof ServerPlayer sp) {
                     CallerInspector.CallerOrigin origin = CallerInspector.identifyExternalCaller();
-                    TelemetryBus.reportIntercept(sp, TelemetryType.BLOCKED_KILL, "die()", origin, 15.0F);
+                    TelemetryBus.reportIntercept(sp, TelemetryType.BLOCKED_KILL, "拦截强制死亡", origin, 15.0F);
                 }
                 ci.cancel();
                 return;
@@ -107,7 +107,7 @@ public abstract class LivingEntityDefenseMixin {
             if (SovereignStateManager.isAscended(player)) {
                 if (player instanceof ServerPlayer sp) {
                     CallerInspector.CallerOrigin origin = CallerInspector.identifyExternalCaller();
-                    TelemetryBus.reportIntercept(sp, TelemetryType.BLOCKED_KILL, "LivingEntity.kill()", origin, 15.0F);
+                    TelemetryBus.reportIntercept(sp, TelemetryType.BLOCKED_KILL, "拦截强制秒杀", origin, 15.0F);
                 }
                 ci.cancel();
                 return;
@@ -129,7 +129,7 @@ public abstract class LivingEntityDefenseMixin {
                 if (player instanceof ServerPlayer sp) {
                     CallerInspector.CallerOrigin origin = CallerInspector.identifyExternalCaller();
                     TelemetryBus.reportIntercept(sp, TelemetryType.BLOCKED_DEBUFF,
-                            "effect(" + effectInstance.getEffect().getDescriptionId() + ")", origin, 3.0F);
+                            "净化负面状态(" + effectInstance.getEffect().getDisplayName().getString() + ")", origin, 3.0F);
                 }
                 cir.setReturnValue(false);
             }

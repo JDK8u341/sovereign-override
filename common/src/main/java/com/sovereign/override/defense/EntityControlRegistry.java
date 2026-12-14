@@ -99,7 +99,7 @@ public final class EntityControlRegistry {
         if (executor != null) {
             ResourceLocation key = EntityType.getKey(target.getType());
             TelemetryBus.reportAction(executor, TelemetryType.PRIVILEGE_STRIPPED,
-                    (key != null ? key.toString() : target.getName().getString()) + " :: IMMUNITY=FALSE");
+                    (key != null ? key.getPath() : target.getName().getString()) + " · 无敌特权已粉碎");
         }
     }
 
@@ -115,8 +115,14 @@ public final class EntityControlRegistry {
         long expiry = target.level().getGameTime() + Math.max(20, durationTicks);
         HIJACKED_ENTITIES.put(target.getUUID(), new HijackState(mode, controller.getUUID(), expiry, target.position().add(0, 2.5, 0)));
         ResourceLocation key = EntityType.getKey(target.getType());
+        String modeZh = switch (mode) {
+            case FREEZE -> "原地颤抖定身";
+            case PANIC_FLEE -> "恐惧抱头逃窜";
+            case INFIGHT -> "挑拨互殴";
+            case GRAVITY_SUSPEND -> "反重力悬空";
+        };
         TelemetryBus.reportAction(controller, TelemetryType.AI_HIJACKED,
-                (key != null ? key.getPath() : target.getName().getString()) + " -> " + mode.name());
+                (key != null ? key.getPath() : target.getName().getString()) + " → " + modeZh);
     }
 
     public static void releaseHijack(UUID uuid) {
@@ -290,8 +296,8 @@ public final class EntityControlRegistry {
         });
 
         if (executor != null) {
-            String name = typeId != null ? typeId.toString() : target.getName().getString();
-            String suffix = quarantineSeconds > 0 ? " :: QUARANTINE " + quarantineSeconds + "s" : "";
+            String name = typeId != null ? typeId.getPath() : target.getName().getString();
+            String suffix = quarantineSeconds > 0 ? " · 反复活封印 " + quarantineSeconds + "秒" : "";
             TelemetryBus.reportAction(executor, TelemetryType.ENTITY_PURGED, name + suffix);
         }
     }
@@ -323,7 +329,7 @@ public final class EntityControlRegistry {
             if (executor != null) {
                 CallerInspector.CallerOrigin origin = CallerInspector.identifyExternalCaller();
                 TelemetryBus.reportIntercept(executor, TelemetryType.RESPAWN_SUPPRESSED,
-                        typeId + " respawn blocked (total x" + count + ")", origin, 2.0F);
+                        "已拦截 " + typeId.getPath() + " 复活企图（累计 x" + count + "）", origin, 2.0F);
             }
         }
         return true;

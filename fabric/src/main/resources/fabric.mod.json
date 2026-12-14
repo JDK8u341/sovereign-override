@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "id": "sovereign_override",
   "version": "${version}",
-  "name": "${mod_name}",
-  "description": "${description}",
+  "name": "主权覆写 (Sovereign Override)",
+  "description": "面向 MC 1.20.1 的数字神明级反恐怖双端模组：融合子弹时间 3D 空间全息骇入、斯安威斯坦高速近战处决、智能绕障分束天基武器（天道的怒火）与五层极致反反制防御内核。",
   "authors": [
     "${mod_author}"
   ],

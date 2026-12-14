@@ -138,27 +138,27 @@ public final class QuickhackChainExecutor {
                             0, 0, 0, 64.0F, 0
                     ));
                 }
-                TelemetryBus.reportAction(player, TelemetryType.ASCEND_ACTIVATED, "REALITY SCAN :: FOG & SHADERS PURGED");
+                TelemetryBus.reportAction(player, TelemetryType.ASCEND_ACTIVATED, "现实重构波释放 · 黑雾与异常着色器已净化");
             }
             case TOGGLE_PHASE_WALK -> {
                 boolean enabled = SovereignStateManager.togglePhaseWalk(player);
                 TelemetryBus.reportAction(player, TelemetryType.ASCEND_ACTIVATED,
-                        "PHASE WALK :: " + (enabled ? "ENABLED" : "DISABLED"));
+                        "相位穿墙 · " + (enabled ? "已开启" : "已关闭"));
             }
             case TOGGLE_SANDEVISTAN -> {
                 boolean enabled = SovereignStateManager.toggleSandevistan(player);
                 TelemetryBus.reportAction(player, TelemetryType.ASCEND_ACTIVATED,
-                        "SANDEVISTAN (0.2x) :: " + (enabled ? "ENGAGED" : "DISENGAGED"));
+                        "斯安威斯坦 0.2x · " + (enabled ? "已启动" : "已关闭"));
             }
             case TOGGLE_STEALTH_FLIGHT -> {
                 boolean enabled = SovereignStateManager.toggleStealthFlight(player);
                 TelemetryBus.reportAction(player, TelemetryType.ASCEND_ACTIVATED,
-                        "SOVEREIGN FLIGHT :: " + (enabled ? "ENGAGED" : "DISENGAGED"));
+                        "主权浮空 · " + (enabled ? "已启动" : "已关闭"));
             }
             case REALITY_ROLLBACK -> {
                 int restored = RealitySnapshotManager.rollbackLatest(player.serverLevel(), player);
                 TelemetryBus.reportAction(player, TelemetryType.REALITY_ROLLBACK,
-                        restored > 0 ? "RESTORED " + restored + " BLOCKS" : "NO SNAPSHOT DELTA TO RESTORE");
+                        restored > 0 ? "已时光倒流复原 " + restored + " 个方块" : "当前没有可回滚的地形快照");
             }
             case TRACE_RECENT_HOSTILE -> {
                 ServerLevel level = player.serverLevel();
@@ -176,7 +176,7 @@ public final class QuickhackChainExecutor {
                 if (target != null) {
                     SmartOrbitalLanceEngine.launchSmartLance(player, target, false);
                 } else {
-                    TelemetryBus.reportAction(player, TelemetryType.ORBITAL_LOCK, "NO HOSTILE SIGNAL IN 64M RADIUS");
+                    TelemetryBus.reportAction(player, TelemetryType.ORBITAL_LOCK, "64 格范围内未探测到敌对信号");
                 }
             }
             default -> {}

@@ -25,9 +25,9 @@ public abstract class MinecraftClientKernelMixin {
     private void sovereign$blockMaliciousClientStop(CallbackInfo ci) {
         CallerInspector.CallerOrigin origin = KernelGuard.checkUntrustedLifecycleCall();
         if (origin != null) {
-            SovereignVfxManager.triggerJumpscareShatter("KERNEL EXIT // DENIED");
+            SovereignVfxManager.triggerJumpscareShatter("恶意强退 // 已驳回");
             SovereignClientState.pushTelemetry(TelemetryType.BLOCKED_KERNEL_EXIT,
-                    "Blocked Minecraft.stop() <- " + origin.displayTag(), 1);
+                    "拦截恶意强退客户端 ← " + origin.displayTag(), 1);
             ci.cancel();
         }
     }
@@ -36,9 +36,9 @@ public abstract class MinecraftClientKernelMixin {
     private void sovereign$blockMaliciousDelayCrash(CrashReport crashReport, CallbackInfo ci) {
         CallerInspector.CallerOrigin origin = KernelGuard.checkUntrustedLifecycleCall();
         if (origin != null) {
-            SovereignVfxManager.triggerJumpscareShatter("FAKE CRASH // DENIED");
+            SovereignVfxManager.triggerJumpscareShatter("伪造崩端 // 已驳回");
             SovereignClientState.pushTelemetry(TelemetryType.BLOCKED_KERNEL_EXIT,
-                    "Blocked delayCrash() <- " + origin.displayTag(), 1);
+                    "拦截恶意伪造崩端 ← " + origin.displayTag(), 1);
             ci.cancel();
         }
     }
@@ -47,9 +47,9 @@ public abstract class MinecraftClientKernelMixin {
     private void sovereign$blockMaliciousDelayCrashRaw(CrashReport crashReport, CallbackInfo ci) {
         CallerInspector.CallerOrigin origin = KernelGuard.checkUntrustedLifecycleCall();
         if (origin != null) {
-            SovereignVfxManager.triggerJumpscareShatter("FAKE CRASH // DENIED");
+            SovereignVfxManager.triggerJumpscareShatter("伪造崩端 // 已驳回");
             SovereignClientState.pushTelemetry(TelemetryType.BLOCKED_KERNEL_EXIT,
-                    "Blocked delayCrashRaw() <- " + origin.displayTag(), 1);
+                    "拦截恶意强制崩端 ← " + origin.displayTag(), 1);
             ci.cancel();
         }
     }

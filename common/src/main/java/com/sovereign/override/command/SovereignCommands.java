@@ -12,7 +12,6 @@ import com.sovereign.override.defense.RealitySnapshotManager;
 import com.sovereign.override.defense.SovereignDamageEngine;
 import com.sovereign.override.defense.TelemetryBus;
 import com.sovereign.override.defense.TelemetryType;
-import com.sovereign.override.defense.ThreatIntelligence;
 import com.sovereign.override.network.S2CVfxPacket;
 import com.sovereign.override.orbital.SmartOrbitalLanceEngine;
 import com.sovereign.override.platform.Services;
@@ -49,8 +48,8 @@ public final class SovereignCommands {
                             boolean active = SovereignStateManager.toggleAscend(player);
                             TelemetryBus.reportAction(player,
                                     active ? TelemetryType.ASCEND_ACTIVATED : TelemetryType.ASCEND_DISENGAGED,
-                                    active ? "STEALTH SOVEREIGNTY ENGAGED" : "RETURNED TO DORMANT MODE");
-                            ctx.getSource().sendSuccess(() -> Component.literal("[SOVEREIGN] Ascended = " + active)
+                                    active ? "伪装神权态已启动（对外保持生存模式）" : "已退出降临，恢复常态探索");
+                            ctx.getSource().sendSuccess(() -> Component.literal("[主权覆写] 降临协议状态：" + (active ? "已开启" : "已关闭"))
                                     .withStyle(active ? ChatFormatting.AQUA : ChatFormatting.GRAY), false);
                             return 1;
                         }))
@@ -67,8 +66,8 @@ public final class SovereignCommands {
                             dummy.moveTo(pos.x, player.getY(), pos.z, player.getYRot() + 180.0F, 0.0F);
                             boolean added = level.addFreshEntity(dummy);
                             ctx.getSource().sendSuccess(() -> Component.literal(added
-                                    ? "[SOVEREIGN] Spawned TestHorrorDummy (immune to vanilla hurt & /kill, attempts setHealth(0) & fake-ban)."
-                                    : "[SOVEREIGN] Spawn suppressed by active Quarantine! Run /sovereign quarantine clear first.")
+                                    ? "[主权覆写] 已召唤恶霸测试靶怪（免疫原版伤害与 /kill，定时尝试直写血量秒杀、清背包与假封禁）。"
+                                    : "[主权覆写] 生成已被概念封印拦截！请先执行 /sovereign quarantine clear 解除封印。")
                                     .withStyle(added ? ChatFormatting.RED : ChatFormatting.YELLOW), false);
                             return added ? 1 : 0;
                         }))
@@ -80,7 +79,7 @@ public final class SovereignCommands {
                             }
                             Entity target = findLookedAtEntity(player, 64.0D);
                             if (target == null) {
-                                ctx.getSource().sendFailure(Component.literal("[SOVEREIGN] No entity in crosshair."));
+                                ctx.getSource().sendFailure(Component.literal("[主权覆写] 准星未瞄准任何目标实体。"));
                                 return 0;
                             }
                             EntityControlRegistry.stripPrivileges(target, player);
@@ -91,7 +90,7 @@ public final class SovereignCommands {
                             ServerPlayer player = ctx.getSource().getPlayerOrException();
                             Entity target = findLookedAtEntity(player, 48.0D);
                             if (target == null) {
-                                ctx.getSource().sendFailure(Component.literal("[SOVEREIGN] No entity in crosshair."));
+                                ctx.getSource().sendFailure(Component.literal("[主权覆写] 准星未瞄准任何目标实体。"));
                                 return 0;
                             }
                             Vec3 kb = target.position().subtract(player.position()).normalize().scale(1.4).add(0, 0.4, 0);
@@ -103,7 +102,7 @@ public final class SovereignCommands {
                             ServerPlayer player = ctx.getSource().getPlayerOrException();
                             Entity target = findLookedAtEntity(player, 48.0D);
                             if (target == null) {
-                                ctx.getSource().sendFailure(Component.literal("[SOVEREIGN] No entity in crosshair."));
+                                ctx.getSource().sendFailure(Component.literal("[主权覆写] 准星未瞄准任何目标实体。"));
                                 return 0;
                             }
                             CombatActionEngine.performPointBlankExecution(player, target);
@@ -119,7 +118,7 @@ public final class SovereignCommands {
                                 return 0;
                             }
                             int restored = RealitySnapshotManager.rollbackLatest(player.serverLevel(), player);
-                            ctx.getSource().sendSuccess(() -> Component.literal("[SOVEREIGN] Reality Rollback restored " + restored + " blocks.")
+                            ctx.getSource().sendSuccess(() -> Component.literal("[主权覆写] 现实快照回滚完成，已复原 " + restored + " 个方块。")
                                     .withStyle(ChatFormatting.AQUA), false);
                             return 1;
                         }))
@@ -133,7 +132,7 @@ public final class SovereignCommands {
                             Entity target = findLookedAtEntity(player, 48.0D);
                             if (target != null) {
                                 EntityControlRegistry.releaseHijack(target.getUUID());
-                                ctx.getSource().sendSuccess(() -> Component.literal("[SOVEREIGN] Released hijack on " + target.getName().getString()), false);
+                                ctx.getSource().sendSuccess(() -> Component.literal("[主权覆写] 已解除对 " + target.getName().getString() + " 的 AI 支配。"), false);
                                 return 1;
                             }
                             return 0;
@@ -146,11 +145,11 @@ public final class SovereignCommands {
                         .then(Commands.literal("list").executes(ctx -> {
                             Map<ResourceLocation, EntityControlRegistry.QuarantineEntry> map = EntityControlRegistry.getQuarantinedTypes();
                             if (map.isEmpty()) {
-                                ctx.getSource().sendSuccess(() -> Component.literal("[SOVEREIGN] Quarantine list is empty.").withStyle(ChatFormatting.GRAY), false);
+                                ctx.getSource().sendSuccess(() -> Component.literal("[主权覆写] 当前概念封印列表为空。").withStyle(ChatFormatting.GRAY), false);
                             } else {
                                 map.forEach((id, entry) -> {
                                     long remainSec = Math.max(0L, (entry.expiresAtEpochMs - System.currentTimeMillis()) / 1000L);
-                                    ctx.getSource().sendSuccess(() -> Component.literal(" - " + id + " | " + remainSec + "s left | suppressed x" + entry.suppressedCount.get())
+                                    ctx.getSource().sendSuccess(() -> Component.literal(" - " + id + " | 剩余 " + remainSec + " 秒 | 已压制复活 x" + entry.suppressedCount.get())
                                             .withStyle(ChatFormatting.RED), false);
                                 });
                             }
@@ -158,13 +157,13 @@ public final class SovereignCommands {
                         }))
                         .then(Commands.literal("clear").executes(ctx -> {
                             EntityControlRegistry.clearQuarantine();
-                            ctx.getSource().sendSuccess(() -> Component.literal("[SOVEREIGN] Cleared all Quarantine entries.").withStyle(ChatFormatting.AQUA), false);
+                            ctx.getSource().sendSuccess(() -> Component.literal("[主权覆写] 已清空所有概念封印记录。").withStyle(ChatFormatting.AQUA), false);
                             return 1;
                         })))
                 .then(Commands.literal("theme")
-                        .then(Commands.literal("cyan").executes(ctx -> setTheme(ctx.getSource(), "DUAL_CYAN_CRIMSON")))
-                        .then(Commands.literal("gold").executes(ctx -> setTheme(ctx.getSource(), "DUAL_GOLD_CRIMSON")))
-                        .then(Commands.literal("blackwall").executes(ctx -> setTheme(ctx.getSource(), "BLACKWALL_CRIMSON"))))
+                        .then(Commands.literal("cyan").executes(ctx -> setTheme(ctx.getSource(), "DUAL_CYAN_CRIMSON", "星穹青 + 手术刀红")))
+                        .then(Commands.literal("gold").executes(ctx -> setTheme(ctx.getSource(), "DUAL_GOLD_CRIMSON", "神权流金 + 手术刀红")))
+                        .then(Commands.literal("blackwall").executes(ctx -> setTheme(ctx.getSource(), "BLACKWALL_CRIMSON", "赛博黑墙猩红"))))
                 .then(Commands.literal("testshatter")
                         .executes(ctx -> {
                             ServerPlayer player = ctx.getSource().getPlayerOrException();
@@ -177,20 +176,20 @@ public final class SovereignCommands {
                 .then(Commands.literal("reload")
                         .executes(ctx -> {
                             SovereignConfig.loadAll();
-                            ctx.getSource().sendSuccess(() -> Component.literal("[SOVEREIGN] Reloaded config/sovereign_override/.").withStyle(ChatFormatting.AQUA), false);
+                            ctx.getSource().sendSuccess(() -> Component.literal("[主权覆写] 已重载 config/sovereign_override/ 配置文件。").withStyle(ChatFormatting.AQUA), false);
                             return 1;
                         }))
                 .then(Commands.literal("status")
                         .executes(ctx -> {
                             ServerPlayer player = ctx.getSource().getPlayerOrException();
                             ctx.getSource().sendSuccess(() -> Component.literal(
-                                    "[SOVEREIGN] Platform=" + Services.PLATFORM.getPlatformName()
-                                            + " | RenderEnv=" + Services.PLATFORM.detectRenderEnvironmentSummary()
-                                            + " | Ascended=" + SovereignStateManager.isAscended(player)
-                                            + " | StealthCreative=" + player.isCreative()
-                                            + " | Intercepts=" + TelemetryBus.getTotalIntercepts()
-                                            + " | Snapshots=" + RealitySnapshotManager.pendingSnapshotCount(player.serverLevel().dimension())
-                                            + " | Quarantined=" + EntityControlRegistry.getQuarantinedTypes().size()
+                                    "[主权覆写] 加载器=" + Services.PLATFORM.getPlatformName()
+                                            + " | 渲染环境=" + Services.PLATFORM.detectRenderEnvironmentSummary()
+                                            + " | 降临态=" + (SovereignStateManager.isAscended(player) ? "已开启" : "待机")
+                                            + " | 对外创造标识=" + (player.isCreative() ? "是" : "否(伪装生存)")
+                                            + " | 累计拦截=" + TelemetryBus.getTotalIntercepts()
+                                            + " | 地形快照=" + RealitySnapshotManager.pendingSnapshotCount(player.serverLevel().dimension())
+                                            + " | 封印数=" + EntityControlRegistry.getQuarantinedTypes().size()
                             ).withStyle(ChatFormatting.AQUA), false);
                             return 1;
                         }))
@@ -201,17 +200,17 @@ public final class SovereignCommands {
         ServerPlayer player = source.getPlayerOrException();
         Entity target = findLookedAtEntity(player, 96.0D);
         if (target == null) {
-            source.sendFailure(Component.literal("[SOVEREIGN] No target entity in crosshair (up to 96m)."));
+            source.sendFailure(Component.literal("[主权覆写] 96 格内未瞄准任何目标实体。"));
             return 0;
         }
         SmartOrbitalLanceEngine.launchSmartLance(player, target, wrath);
         return 1;
     }
 
-    private static int setTheme(CommandSourceStack source, String preset) {
+    private static int setTheme(CommandSourceStack source, String preset, String labelZh) {
         SovereignConfig.client().themePreset = preset;
         SovereignConfig.saveClientTheme();
-        source.sendSuccess(() -> Component.literal("[SOVEREIGN] Theme switched to " + preset).withStyle(ChatFormatting.AQUA), false);
+        source.sendSuccess(() -> Component.literal("[主权覆写] 视觉主题已切换为：" + labelZh).withStyle(ChatFormatting.AQUA), false);
         return 1;
     }
 
@@ -222,7 +221,7 @@ public final class SovereignCommands {
         }
         Entity target = findLookedAtEntity(player, 64.0D);
         if (target == null) {
-            source.sendFailure(Component.literal("[SOVEREIGN] No entity in crosshair."));
+            source.sendFailure(Component.literal("[主权覆写] 准星未瞄准任何目标实体。"));
             return 0;
         }
         EntityControlRegistry.hijackEntity(target, mode, player, 240);
@@ -236,7 +235,7 @@ public final class SovereignCommands {
         }
         Entity target = findLookedAtEntity(player, 64.0D);
         if (target == null) {
-            source.sendFailure(Component.literal("[SOVEREIGN] No entity in crosshair."));
+            source.sendFailure(Component.literal("[主权覆写] 准星未瞄准任何目标实体。"));
             return 0;
         }
         EntityControlRegistry.hardPurge(player.serverLevel(), target, player, quarantineSeconds);

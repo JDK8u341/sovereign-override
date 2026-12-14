@@ -28,7 +28,7 @@ public abstract class EntityDefenseMixin {
         if ((Object) this instanceof Player player && SovereignStateManager.isAscended(player)) {
             if (player instanceof ServerPlayer sp) {
                 CallerInspector.CallerOrigin origin = CallerInspector.identifyExternalCaller();
-                TelemetryBus.reportIntercept(sp, TelemetryType.BLOCKED_KILL, "Entity.kill()", origin, 15.0F);
+                TelemetryBus.reportIntercept(sp, TelemetryType.BLOCKED_KILL, "拦截实体秒杀", origin, 15.0F);
             }
             ci.cancel();
         }
@@ -46,7 +46,7 @@ public abstract class EntityDefenseMixin {
             if (player instanceof ServerPlayer sp) {
                 CallerInspector.CallerOrigin origin = CallerInspector.identifyExternalCaller();
                 TelemetryBus.reportIntercept(sp, TelemetryType.BLOCKED_ENTITY_REMOVE,
-                        "Entity.remove(" + reason.name() + ")", origin, 20.0F);
+                        "拦截强制删除玩家实体", origin, 20.0F);
             }
             ci.cancel();
         }
@@ -64,7 +64,7 @@ public abstract class EntityDefenseMixin {
             if (player instanceof ServerPlayer sp) {
                 CallerInspector.CallerOrigin origin = CallerInspector.identifyExternalCaller();
                 TelemetryBus.reportIntercept(sp, TelemetryType.BLOCKED_ENTITY_REMOVE,
-                        "Entity.setRemoved(" + reason.name() + ")", origin, 20.0F);
+                        "拦截强制标记实体移除", origin, 20.0F);
             }
             ci.cancel();
         }

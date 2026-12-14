@@ -64,7 +64,7 @@ public final class QuickhackOverlayRenderer {
         g.fill(sw - 1, 0, sw, sh, edgeColor);
 
         // Top-center minimalist bullet-time indicator
-        String banner = "[ BREACH INTERFACE // 0.05x TIME DILATION ]";
+        String banner = "[ 现实骇入视界 // 0.05x 子弹时间 ]";
         int bw = font.width(banner);
         g.fill(sw / 2 - bw / 2 - 8, 8, sw / 2 + bw / 2 + 8, 20, 0xCC0B0E14);
         g.fill(sw / 2 - bw / 2 - 8, 20, sw / 2 + bw / 2 + 8, 21, COL_CYAN);
@@ -126,8 +126,8 @@ public final class QuickhackOverlayRenderer {
         g.fill(x, y + headerH - 1, x + cardW, y + headerH, 0x66FF2A4B);
 
         g.drawString(font, entityName, x + 6, y + 4, COL_WHITE, false);
-        g.drawString(font, "MOD:" + modNs + " | HP:" + String.format("%.0f/%.0f", hp, maxHp), x + 6, y + 15, COL_MUTED, false);
-        String flags = "INVULN:" + (stripped ? "REVOKED" : (invuln ? "TRUE" : "FALSE"));
+        g.drawString(font, "来源:" + modNs + " | 生命:" + String.format("%.0f/%.0f", hp, maxHp), x + 6, y + 15, COL_MUTED, false);
+        String flags = "无敌特权: " + (stripped ? "已剥离" : (invuln ? "开启" : "无"));
         g.drawString(font, flags, x + 6, y + 26, stripped ? COL_CYAN : (invuln ? COL_CRIMSON : COL_GOLD), false);
 
         // Protocol Stack
@@ -155,17 +155,17 @@ public final class QuickhackOverlayRenderer {
         g.fill(x, footerY, x + cardW, footerY + 24, BG_OBSIDIAN);
         g.fill(x, footerY, x + cardW, footerY + 1, 0x6638F2FF);
         if (queue.isEmpty()) {
-            g.drawString(font, "LMB: Queue Combo | Scroll: Select", x + 5, footerY + 4, COL_MUTED, false);
-            g.drawString(font, "Release ALT: Execute Chain", x + 5, footerY + 14, COL_CYAN, false);
+            g.drawString(font, "左键: 加入连招 | 滚轮: 切换协议", x + 5, footerY + 4, COL_MUTED, false);
+            g.drawString(font, "松开左Alt: 依次引爆连招", x + 5, footerY + 14, COL_CYAN, false);
         } else {
-            StringBuilder sb = new StringBuilder("CHAIN [" + queue.size() + "/4]: ");
+            StringBuilder sb = new StringBuilder("连招队列 [" + queue.size() + "/4]: ");
             for (int i = 0; i < queue.size(); i++) {
                 if (i > 0) sb.append(" > ");
                 sb.append(i + 1);
             }
             g.drawString(font, sb.toString(), x + 5, footerY + 4, COL_GOLD, false);
             String lastTag = queue.get(queue.size() - 1).codeTag();
-            g.drawString(font, "LAST: " + lastTag + " (RMB Undo)", x + 5, footerY + 14, COL_WHITE, false);
+            g.drawString(font, "末尾: " + lastTag + " (右键撤回)", x + 5, footerY + 14, COL_WHITE, false);
         }
     }
 
@@ -174,7 +174,7 @@ public final class QuickhackOverlayRenderer {
         int headerH = 18;
         g.fill(x, y, x + cardW, y + headerH, BG_OBSIDIAN);
         g.fill(x, y, x + 2, y + headerH, COL_CYAN);
-        g.drawString(font, "SOVEREIGN // SELF DIRECTIVES", x + 6, y + 5, COL_CYAN, false);
+        g.drawString(font, "主权覆写 // 自身与现实指令", x + 6, y + 5, COL_CYAN, false);
 
         QuickhackProtocol[] options = QuickhackProtocol.worldDirectives();
         int selected = QuickhackClientController.getSelectedIndex();
@@ -194,14 +194,14 @@ public final class QuickhackOverlayRenderer {
             rowY += rowH + 1;
         }
         g.fill(x, rowY + 1, x + cardW, rowY + 14, BG_OBSIDIAN);
-        g.drawString(font, "Scroll: Select | LMB: Activate", x + 5, rowY + 4, COL_MUTED, false);
+        g.drawString(font, "滚轮: 选择指令 | 左键: 立即执行", x + 5, rowY + 4, COL_MUTED, false);
     }
 
     private static String resolveSelfToggleState(QuickhackProtocol p) {
         return switch (p) {
-            case TOGGLE_PHASE_WALK -> SovereignClientState.isPhaseWalk() ? " [ON]" : " [OFF]";
-            case TOGGLE_SANDEVISTAN -> SovereignClientState.isSandevistanActive() ? " [ON]" : " [OFF]";
-            case TOGGLE_STEALTH_FLIGHT -> SovereignClientState.isStealthFlight() ? " [ON]" : " [OFF]";
+            case TOGGLE_PHASE_WALK -> SovereignClientState.isPhaseWalk() ? " [开]" : " [关]";
+            case TOGGLE_SANDEVISTAN -> SovereignClientState.isSandevistanActive() ? " [开]" : " [关]";
+            case TOGGLE_STEALTH_FLIGHT -> SovereignClientState.isStealthFlight() ? " [开]" : " [关]";
             default -> "";
         };
     }

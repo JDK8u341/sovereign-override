@@ -33,7 +33,7 @@ public abstract class ServerGamePacketListenerDefenseMixin {
             // Normal vanilla quit / timeout / server shutdown originates from net.minecraft.*
             if (!"minecraft".equals(origin.inferredPackage())) {
                 TelemetryBus.reportIntercept(player, TelemetryType.BLOCKED_DISCONNECT,
-                        "disconnect(\"" + reason.getString() + "\")", origin, 100.0F);
+                        "拦截恶意断连/假封禁「" + reason.getString() + "」", origin, 100.0F);
                 ci.cancel();
             }
         }

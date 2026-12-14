@@ -111,13 +111,13 @@ public final class SovereignVfxManager {
                 SovereignAudioEngine.play(SovereignAudioEngine.Sfx.BULLET_TIME_ENTER);
             }
             case LAST_STAND_SHATTER -> {
-                SHATTER_EFFECTS.add(new ShatterEffect("DEATH REVOKED // ASCEND", true, now, 780L));
+                SHATTER_EFFECTS.add(new ShatterEffect("死亡驳回 // 神明降临", true, now, 780L));
                 SCAN_WAVES.add(new ScanWave(pos, 64.0F, now, 950L, false));
                 triggerHitstop(110L);
                 triggerCameraPunch(0.24F, 360L);
                 SovereignAudioEngine.play(SovereignAudioEngine.Sfx.INTERCEPT_SHATTER);
             }
-            case JUMPSCARE_SHATTER -> triggerJumpscareShatter("OVERRIDE // DENIED");
+            case JUMPSCARE_SHATTER -> triggerJumpscareShatter("主权覆写 // 驳回");
         }
     }
 

@@ -57,7 +57,7 @@ public record C2SActionPacket(Action action, int targetEntityId, int extraArg) i
                 boolean nowActive = SovereignStateManager.toggleAscend(player);
                 TelemetryBus.reportAction(player,
                         nowActive ? TelemetryType.ASCEND_ACTIVATED : TelemetryType.ASCEND_DISENGAGED,
-                        nowActive ? "STEALTH SOVEREIGNTY ENGAGED" : "RETURNED TO DORMANT MODE");
+                        nowActive ? "伪装神权态已启动（对外保持生存模式）" : "已退出降临，恢复常态探索");
             }
             case STRIP_TARGET -> {
                 if (!SovereignPermissions.canUse(player, SovereignFeature.DEPRIVILEGE)) {

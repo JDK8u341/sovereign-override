@@ -1,91 +1,91 @@
-# Sovereign Override (主权覆写)
+# 主权覆写 (Sovereign Override)
 
-> **Digital Divinity counter-horror multi-loader mod for Minecraft 1.20.1 (Fabric & Forge).**  
-> Turn the tables on unfair horror modpacks without breaking survival immersion or ruining your world—featuring **Bullet-Time Spatial Quickhacking**, **Sandevistan High-Speed Cyber-Melee Executions**, a **Smart Obstacle-Weaving Orbital Lance ("Wrath of Heaven")**, **Jumpscare/Death-Screen Shattering**, **Procedural OpenAL Sci-Fi Audio + Custom BGM**, and a **5-layer Anti-Countermeasure Defense Architecture**.
+> **Minecraft 1.20.1（Fabric & Forge 双端）数字神明级反恐怖模组。**  
+> 专为卡关恐怖整合包或被流氓恐怖 Mod 气破防后“绝境反杀、降维虐怪”打造——既不靠开创造毁档，也不搞廉价霓虹光污染，融合**子弹时间 3D 空间全息骇入**、**斯安威斯坦高速近战处决**、**智能绕障分束天基武器（天道的怒火）**、**跳脸/死亡界面斜切碎屏**、**实时程序化科幻音效 + 自放战歌**与**五层极致反反制内核**。
 
-[![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
+[![License](https://img.shields.io/badge/协议-Apache_2.0-blue.svg)](LICENSE)
 [![Minecraft](https://img.shields.io/badge/Minecraft-1.20.1-green.svg)]()
-[![Loaders](https://img.shields.io/badge/Loaders-Fabric%20%7C%20Forge-orange.svg)]()
+[![Loaders](https://img.shields.io/badge/加载器-Fabric%20%7C%20Forge-orange.svg)]()
 
 ---
 
-## Key Features
+## 核心特色
 
-### 1. Zero 2D ClickGUI — Diegetic Bullet-Time Spatial Quickhack
-- Hold **`Left Alt`** to drop nearby hostile mobs and projectiles into **`0.05x` Bullet-Time** (LAN/Co-op safe: never freezes teammates!).
-- **Look at any entity**: A razor-clean 3D-projected Reality Inspector card locks onto it via a leader line, exposing its Mod ID, HP, and Invulnerability status. Scroll to select and **Left-Click to queue up to 4 combo protocols** (`DEPRIVILEGE` → `AI::FREEZE / PANIC_FLEE / INFIGHT` → `GRAV::SLAM` → `ORBITAL::LANCE` / `WRATH::HEAVEN` / `EXEC::PURGE`), Right-Click to undo, and **release `Left Alt`** to watch the combo detonate sequentially!
-- **Look at open sky/air**: Instantly toggle **Reality Scan (`TRUE_SIGHT`)**, **Phase-Walk (noclip through caves/Backrooms walls)**, **Sandevistan Combat (`0.2x`)**, **Stealth Sovereign Flight**, **Reality Snapshot Rollback**, or **Trace & Smite Recent Hostile**.
+### 一、零 2D 杂乱窗口：子弹时间 · 空间全息骇入
+- 按住 **`左 Alt`** 瞬间使周边敌怪与投射物进入 **`0.05x` 选择性子弹时间**（联机安全，绝不卡队友客户端）。
+- **准星瞄准任意实体**（64 格磁吸锁敌）：世界 3D 坐标实时引线弹出曜石黑全息属性卡（来源 Mod、血量、无敌状态），**滚轮切换协议、左键最多排队 4 段连招**（`底层剥权` → `AI定身/恐惧逃窜/挑拨互殴` → `引力碾压` → `天基光矛` / `天道的怒火` / `贴脸处决`），右键撤回，**松开 `左 Alt` 依次引爆连招**！
+- **准星瞄准天空/空地**：一键切换 **现实重构波清雾**、**相位穿墙（直穿岩壁/后室/高楼）**、**斯安威斯坦战斗子弹时间（0.2x）**、**伪装零惯性浮空**、**现实快照回滚** 与 **顺网线溯源天基反杀**。
 
-### 2. High-Speed Cyber-Melee Executioner & Dual-Track Last-Stand
-- **Dual-Track Trigger**: Play survival horror normally while passive Layer 0 shields block fake-bans/crashes. Press **`R`** anytime to Ascend—or if you take a **lethal blow** (or drop into **Hardcore Revival** downed state), time freezes for 3 seconds: press **`R`** to **shatter the death screen**, blast nearby monsters away, and burst straight into Ascended mode!
-- **Left-Click Vector Slash Combos**: 3-hit geometric plasma-blade cleave with Hitstop micro-freeze, unstoppable damage, and **Wall-Slam** rubble shockwaves (no accidental house griefing).
-- **`X` ShadowStep Blink**: Instantly blink behind a locked monster's back (up to 32 blocks) or dash 14 blocks forward with concentric geometric phase rings.
-- **`C` Code Parry / Point-Blank Execution**: Tap while targeting a mob to flash point-blank and collapse it into rising wireframe voxels + anti-resurrection Quarantine; tap in open combat to unleash a metallic **Code Parry Shockwave** reflecting projectiles and stripping nearby invulnerabilities.
+### 二、斯安威斯坦高速近战处决 & 双轨绝境击碎死亡
+- **双轨触发节奏**：平时正常玩恐怖生存，后台仅静默防御崩端/假封禁；随时按 **`R`** 主动降临，或在吃到**致死伤害**（以及 *Zombie Invade 100 Days* 中被 **Hardcore Revival** 打进倒地濒死态）时，时间自动骤停 3 秒并弹出提示——按下 **`R`** 直接**击碎死亡界面、震飞周围怪、满血爆种降临**！
+- **左键 3 段矢量光弧连斩**：带微顿帧（Hitstop）、前方尸潮横扫与**撞墙碎石震荡额外伤害**（不毁家，不影响平时正常挖方块）。
+- **`X` 瞬闪背刺**：瞄准 32 格内目标瞬闪至其背后并自动锁定后颈；否则朝前方 14 格瞬移并留下一串几何相位环。
+- **`C` 代码弹反 / 贴脸处决**：瞄准 24 格内目标瞬闪贴脸、微拉镜头 + 重顿帧，收缩猩红白金八面体线框笼并解体成上升像素碎片 + 硬摘除与反复活封印；空地释放金属鸣响**代码弹反冲击波**（反弹投射物 + 震飞破无敌）。
 
-### 3. Smart Orbital Weapon (`ORBITAL_LANCE` & `WRATH_OF_HEAVEN`)
-- **Obstacle-Weaving 3D Routing**: Launches at an exhilarating, trackable speed (`~28–31 blocks/sec`), bending around cave roofs, Backrooms corridors, and Lost Cities skyscrapers while leaving glowing geometric refraction rings at every turn.
-- **Terminal MIRV Multi-Beam Split**: Blooms a rotating Prism Halo above the target zone and splits into **3–12 surgical lances** striking all nearby threats simultaneously.
-- **Wrath of Heaven (Conditional Breaching)**: If a monster hides inside a completely sealed bunker/wall (or you authorize `WRATH::HEAVEN`), the beam shifts to blazing crimson-gold, carving a readable-speed geometric bore straight through barriers while protecting player container blocks (`BlockEntity`) and automatically recording every block into **Reality Rollback**!
+### 三、聪明的天基武器（天基光矛 & 天道的怒火）
+- **智能 3D 绕障折线**：以肉眼清晰可追的极爽速度（约 28–31 格/秒）俯冲，自动绕开屋顶、矿道、后室拐角与失落城市摩天楼，每次折转点留下一道发光旋转折射环。
+- **终点多束分击**：抵达目标空域绽放旋转棱镜光环 0.25 秒，自动分裂为 **3–12 道手术刀光矛**齐射周边所有威胁。
+- **天道的怒火（条件破障）**：一旦目标躲进完全封闭死角（或玩家主动授权 `天道的怒火`），光束转入炽烈红金，以清晰可感的推进速度轰出几何断面精准清障 + 超大范围神罚，**默认保护箱子等容器方块**，并自动记入**现实快照**支持一键时光倒流复原！
 
-### 4. Five-Layer Anti-Countermeasure Defense (Every Block = Gameplay Juice)
-- **Layer 0 · Kernel Guard**: Blocks external meta-horror mods calling `Minecraft.stop()`, `delayCrash()`, `MinecraftServer.halt()`, or hijacking `Window.setTitle()`.
-- **Layer 1 · Stealth Sovereignty**: Keeps `player.isCreative() == false` to evade anti-creative checks; high-priority Mixins block `hurt()`, `setHealth(0)`, direct `SynchedEntityData` health tampering, `die()`, `kill()`, `remove(KILLED/DISCARDED)`, `Inventory.clearContent()`, forced `setGameMode()`, and malicious singleplayer `disconnect()` fake-bans. Every blocked attempt is traced via Java 17 `StackWalker` into crisp `[INTERCEPTED]` / `[KERNEL_LOCK]` HUD alerts and Override Charge.
-- **Layer 2 · Unstoppable Erasure & Quarantine**: Bypasses subclass-overridden `hurt()`, `setHealth()`, `remove()`, `discard()`, and Forge's `onRemovedFromWorld()`; hijacks AI at `ServerLevel.tickNonPassenger` and suppresses static-hook respawns at `ServerLevel.addFreshEntity`.
-- **Layer 3 · Sensory & Audio Takeover**: Silences horror screams while Ascended, strips forced cave/Backrooms darkness fog and horror `PostChain` shaders (without touching Iris/Oculus!), soft-clears `EnhancedVisuals` blood overlays, blocks hostile camera locks, and slices/shatters fullscreen jumpscare overlays into tumbling glass shards (`[JUMPSCARE // DENIED]`).
-- **Built-In Procedural 44.1kHz Stereo SFX + Custom BGM**: Ships with 12 synthesized sci-fi/divine OpenAL SFX and automatically streams any `.ogg` tracks you drop into `config/sovereign_override/bgm/` upon Ascending!
+### 四、五层极致反反制防御（每次拦截都是爽点）
+- **Layer 0 · 内核护盾**：拦截外部元恐怖 Mod 恶意调用 `Minecraft.stop()`、`delayCrash()`、`MinecraftServer.halt()` 或篡改游戏窗口标题，同时 100% 放行正常退出游戏。
+- **Layer 1 · 伪装神权态**：`player.isCreative()` 保持 `false` 骗过防创造检测；最高优先级 Mixin 拦截 `hurt`、`setHealth(0)`、直写 `SynchedEntityData` 血量、`die`、`kill`、`remove`、清背包、强切生存与单机假封禁 `disconnect`，经 Java 17 `StackWalker` 溯源并化作右上角极简中文拦截通知与充能。
+- **Layer 2 · 概念级硬抹除与隔离**：绕过子类重写 `hurt`/`setHealth`/`remove`/`discard`/`onRemovedFromWorld`，从 `ServerLevel.tickNonPassenger` 劫持 AI，从底层存储硬摘除实体，并在 `ServerLevel.addFreshEntity` 建立反复活封印。
+- **Layer 3 · 感官与音频夺权**：降临自动静音恐怖 Mod 尖叫、驱散黑雾与恐怖原生 `PostChain` 着色器（绝不碰 Iris/Oculus 光影）、软清理 `EnhancedVisuals` 血屏、拦截敌对强扭视角（且不误伤 `BetterThirdPerson`）并将全屏跳脸贴图斜切粉碎。
+- **内置 12 套实时程序化科幻音效 + 自放战歌**：零额外音频包依赖；将 `.ogg` 燃曲放入 `config/sovereign_override/bgm/`，降临瞬间自动开播！
 
 ---
 
-## Controls (Default Keybinds)
+## 默认按键一览
 
-| Key | Action |
+| 按键 | 功能 |
 | :--- | :--- |
-| **`R`** | Protocol: Ascend (Toggle) / **Shatter Death during Last-Stand** |
-| **Hold `Left Alt`** | **Bullet-Time Spatial Quickhack** (`Scroll` Select · `LMB` Queue/Activate · `RMB` Undo · `Release` Detonate) |
-| **`LMB` (Ascended)** | 3-Hit High-Speed Vector Slash Combo (preserves normal block mining) |
-| **`X`** | ShadowStep Blink / Instant Backstab |
-| **`C`** | Point-Blank Execution (on target) / Code Parry Shockwave |
-| **`G`** / **`V`** | Quick Deprivilege / Quick Conceptual Purge |
+| **`R`** | 降临协议开关 / **绝境 3 秒内击碎死亡界面** |
+| **按住 `左 Alt`** | **子弹时间 · 空间全息骇入**（`滚轮`选协议 · `左键`排队/执行 · `右键`撤回 · `松开`引爆） |
+| **`左键`（降临态）** | 3 段矢量光弧连斩（不抢正常挖方块操作） |
+| **`X`** | 瞬闪背刺 / 14 格相位冲刺 |
+| **`C`** | 贴脸处决（瞄准目标）/ 代码弹反冲击波（空地） |
+| **`G`** / **`V`** | 快捷底层剥权 / 快捷概念抹除 |
 
-## Commands (`/sovereign ...`)
+## 常用指令（`/sovereign ...`）
 
-- `/sovereign ascend` — Toggle Stealth Sovereignty
-- `/sovereign dummy` — Summon built-in **Apex Horror Dummy** (simulates `/kill` immunity, `hurt()->false`, `setHealth(0)`, forced survival, inventory wipe, fake-ban disconnect, and respawn cloning!)
-- `/sovereign orbital [wrath]` — Fire Smart Orbital Lance (or force Wrath of Heaven) at crosshair target
-- `/sovereign execute` / `/sovereign strip` / `/sovereign strike` / `/sovereign purge [seconds]`
-- `/sovereign hijack <freeze|flee|infight|suspend|release>`
-- `/sovereign rollback` — Restore blocks from latest Reality Snapshot
-- `/sovereign quarantine <list|clear>` — Inspect or clear anti-respawn Quarantine
-- `/sovereign theme <cyan|gold|blackwall>` — Switch color presets live
-- `/sovereign testshatter` — Preview the Jumpscare/Death Shatter animation
-- `/sovereign status` / `/sovereign reload`
+- `/sovereign ascend` — 开启 / 关闭降临协议
+- `/sovereign dummy` — 召唤内置**恶霸恐怖测试靶怪**（模拟免疫 `/kill` 与伤害、直写 `setHealth(0)`、强切生存、清背包、假封禁踢出与死后克隆复活）
+- `/sovereign orbital [wrath]` — 对准星目标发射智能绕障天基光矛（加 `wrath` 强制触发「天道的怒火」）
+- `/sovereign execute` / `/sovereign strip` / `/sovereign strike` / `/sovereign purge [封印秒数]`
+- `/sovereign hijack <freeze|flee|infight|suspend|release>` — AI 支配（定身 / 恐惧逃窜 / 互殴 / 悬空 / 释放）
+- `/sovereign rollback` — 现实快照回滚，一键复原地形
+- `/sovereign quarantine <list|clear>` — 查看或清空反复活概念封印列表
+- `/sovereign theme <cyan|gold|blackwall>` — 实时切换主题色（星穹青 / 神权流金 / 黑墙猩红）
+- `/sovereign testshatter` — 预览跳脸斜切碎屏演出
+- `/sovereign status` / `/sovereign reload` — 查看运行状态或热重载配置
 
-## Configuration (`config/sovereign_override/`)
+## 配置文件（`config/sovereign_override/`）
 
-- **`server_policy.json`**: Server-authoritative player whitelist, OP requirement, per-feature whitelist (`enabledFeatures`), container protection toggle, default Quarantine duration, and hostile/friendly mod namespace lists.
-- **`client_theme.json`**: Color preset (`DUAL_CYAN_CRIMSON`, `DUAL_GOLD_CRIMSON`, `BLACKWALL_CRIMSON`), horror sound muting, custom BGM toggle, telemetry toast toggle.
-- **`bgm/`**: Drop any `.ogg` Vorbis music tracks here to play automatically during Ascended mode!
+- **`server_policy.json`**：服务端玩家白名单、OP 权限要求、分功能开关白名单、容器防误炸开关、默认封印时长、敌对/友好 Mod 命名空间表。
+- **`client_theme.json`**：主题配色预设、恐怖尖叫静音开关、自定义战歌开关、遥测通知开关。
+- **`bgm/`**：丢入任意 `.ogg`（Vorbis）音乐文件，开启降临模式时自动循环播放！
 
-## First-Batch Verified Modpack Compatibility (MC 1.20.1)
+## 首批专项适配整合包（MC 1.20.1）
 
-| Modpack | Loader | Built-In Synergy |
+| 整合包 | 加载器 | 专项适配亮点 |
 | :--- | :--- | :--- |
-| **Backrooms: Found Footage** | Fabric 1.20.1 | Native `spb-revamped` (`SkinWalker`/`Smiler`/`Walker`) & `horrormessages` threat awareness, Veil & `RenderScale` safe zero-FBO rendering, `EnhancedVisuals` blood-clearing, `BetterThirdPerson` safe camera guard |
-| **Cave Horror Project 1** | Forge 1.20.1 | Cave Dweller / ArPhEx / Weeping Angels privilege stripping, Embeddium + Oculus + EntityCulling safe rendering, cave-weaving Orbital Lance |
-| **Zombie Invade 100 Days** | Forge 1.20.1 | **Hardcore Revival** downed-state Last-Stand rescue, `EnhancedVisuals` overlay purge, Lost Cities skyline-weaving multi-beam horde splitter |
+| **Backrooms: Found Footage** | Fabric 1.20.1 | 原生识别 `spb-revamped`（SkinWalker/Smiler/Walker）与 `horrormessages`，Veil 与 `RenderScale` 零 FBO 冲突兼容，`EnhancedVisuals` 血屏清理，不误伤 `BetterThirdPerson` |
+| **Cave Horror Project 1** | Forge 1.20.1 | 专破 Cave Dweller / ArPhEx / 哭泣天使无敌与锁视角，兼容 Embeddium + Oculus 光影与 EntityCulling，洞穴矿道智能绕障天基打击 |
+| **Zombie Invade 100 Days** | Forge 1.20.1 | 绝境夺权直接从 **Hardcore Revival** 倒地态强行拉起翻盘，清理 `EnhancedVisuals` 糊屏血污，失落城市摩天楼智能绕障多束清扫尸潮 |
 
-## Building from Source
+## 源码构建
 
-Requires **JDK 17** (for compilation) and **JDK 21** (for NeoFormRuntime artifact generation):
+需要 **JDK 17**（编译目标）与 **JDK 21**（NeoFormRuntime 工具链）：
 
 ```bash
 ./gradlew build
 ```
 
-Artifacts are output to:
+构建产物位于：
 - `fabric/build/libs/sovereign_override-fabric-1.20.1-1.0.0.jar`
 - `forge/build/libs/sovereign_override-forge-1.20.1-1.0.0.jar`
 
-## License
+## 开源协议
 
-Licensed under the [Apache License 2.0](LICENSE).
+本项目基于 [Apache License 2.0](LICENSE) 协议开源。

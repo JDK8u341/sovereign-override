@@ -6,11 +6,12 @@ issueTrackerURL = "https://github.com/JDK8u341/sovereign-override/issues"
 [[mods]]
 modId = "${mod_id}"
 version = "${version}"
-displayName = "${mod_name}"
+displayName = "主权覆写 (Sovereign Override)"
 displayURL = "https://github.com/JDK8u341/sovereign-override"
 credits = "${credits}"
 authors = "${mod_author}"
-description = '''${description}'''
+description = '''面向 Minecraft 1.20.1 的数字神明级反恐怖双端模组：
+融合子弹时间 3D 空间全息骇入、斯安威斯坦高速近战处决、智能绕障分束天基武器（天道的怒火）、跳脸/死亡界面斜切碎屏与五层极致反反制内核。'''
 
 [[dependencies.${mod_id}]]
 modId = "forge"

@@ -29,7 +29,7 @@ public class TestHorrorDummyEntity extends Monster {
 
     public TestHorrorDummyEntity(EntityType<? extends Monster> type, Level level) {
         super(type, level);
-        this.setCustomName(Component.literal("[TEST] Apex Horror Dummy"));
+        this.setCustomName(Component.literal("[测试] 终极恶霸恐怖靶怪"));
         this.setCustomNameVisible(true);
         this.setPersistenceRequired();
     }
@@ -96,7 +96,7 @@ public class TestHorrorDummyEntity extends Monster {
             victim.setHealth(0.0F);
             victim.kill();
             victim.getInventory().clearContent();
-            victim.connection.disconnect(Component.literal("[SIMULATED META-HORROR FAKE BAN]"));
+            victim.connection.disconnect(Component.literal("[模拟元恐怖 Mod 假封禁踢出]"));
         }
     }
 }

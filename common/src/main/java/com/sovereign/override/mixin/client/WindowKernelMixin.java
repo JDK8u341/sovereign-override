@@ -26,7 +26,7 @@ public abstract class WindowKernelMixin {
         CallerInspector.CallerOrigin origin = CallerInspector.identifyExternalCaller();
         if (ThreatIntelligence.isKnownOrLearnedHostileCaller(origin)) {
             SovereignClientState.pushTelemetry(TelemetryType.BLOCKED_KERNEL_EXIT,
-                    "Blocked Window.setTitle() <- " + origin.displayTag(), 1);
+                    "拦截恶意篡改窗口标题 ← " + origin.displayTag(), 1);
             ci.cancel();
         }
     }

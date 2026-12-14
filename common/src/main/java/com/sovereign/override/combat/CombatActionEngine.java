@@ -276,7 +276,7 @@ public final class CombatActionEngine {
         }
         if (parried > 0) {
             SovereignStateManager.addOverrideCharge(player, 30.0F);
-            TelemetryBus.reportAction(player, TelemetryType.CODE_PARRY, "REFLECTED " + parried + " HOSTILE VECTORS");
+            TelemetryBus.reportAction(player, TelemetryType.CODE_PARRY, "成功弹反并震飞 " + parried + " 个敌对目标");
         }
     }
 

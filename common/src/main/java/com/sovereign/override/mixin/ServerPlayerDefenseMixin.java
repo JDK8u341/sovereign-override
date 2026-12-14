@@ -26,7 +26,7 @@ public abstract class ServerPlayerDefenseMixin {
             // Allow vanilla /gamemode commands initiated by Minecraft itself; block external mod coercion!
             if (!"minecraft".equals(origin.inferredPackage())) {
                 TelemetryBus.reportIntercept(self, TelemetryType.BLOCKED_GAMEMODE_FORCE,
-                        "setGameMode(" + gameMode.getName() + ")", origin, 8.0F);
+                        "拦截强切游戏模式(" + gameMode.getShortDisplayName().getString() + ")", origin, 8.0F);
                 cir.setReturnValue(false);
             }
         }

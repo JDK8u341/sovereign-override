@@ -29,9 +29,9 @@ public abstract class CameraLockDefenseMixin {
         if ((Object) this instanceof LocalPlayer) {
             CallerInspector.CallerOrigin origin = CallerInspector.identifyExternalCaller();
             if (ThreatIntelligence.isKnownOrLearnedHostileCaller(origin)) {
-                SovereignVfxManager.triggerJumpscareShatter("CAMERA LOCK // DENIED");
+                SovereignVfxManager.triggerJumpscareShatter("强制视角锁 // 已粉碎");
                 SovereignClientState.pushTelemetry(TelemetryType.BLOCKED_JUMPSCARE,
-                        "Blocked forced camera turn <- " + origin.displayTag(), 1);
+                        "拦截恶意强制扭转视角 ← " + origin.displayTag(), 1);
                 ci.cancel();
             }
         }
@@ -45,7 +45,7 @@ public abstract class CameraLockDefenseMixin {
         if ((Object) this instanceof LocalPlayer) {
             CallerInspector.CallerOrigin origin = CallerInspector.identifyExternalCaller();
             if (ThreatIntelligence.isKnownOrLearnedHostileCaller(origin)) {
-                SovereignVfxManager.triggerJumpscareShatter("CAMERA LOCK // DENIED");
+                SovereignVfxManager.triggerJumpscareShatter("强制视角锁 // 已粉碎");
                 ci.cancel();
             }
         }

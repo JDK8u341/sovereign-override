@@ -111,7 +111,7 @@ public final class LastStandSystem {
         ));
 
         TelemetryBus.reportAction(player, TelemetryType.LAST_STAND_REVOKED,
-                "LETHAL STATE OVERRIDDEN :: REALITY RECLAIMED");
+                "致命状态已覆写 · 绝境反杀降临");
     }
 
     public static void tickServer(MinecraftServer server) {

@@ -25,7 +25,7 @@ public abstract class MinecraftServerKernelMixin {
             MinecraftServer self = (MinecraftServer) (Object) this;
             for (ServerPlayer sp : self.getPlayerList().getPlayers()) {
                 TelemetryBus.reportIntercept(sp, TelemetryType.BLOCKED_KERNEL_EXIT,
-                        "Blocked MinecraftServer.halt()", origin, 100.0F);
+                        "拦截恶意关闭单机服务端", origin, 100.0F);
             }
             ci.cancel();
         }

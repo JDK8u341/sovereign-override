@@ -60,9 +60,9 @@ public abstract class GuiGraphicsJumpscareMixin {
         }
         if (SovereignConfig.server().knownHostileNamespaces.contains(ns)
                 || ThreatIntelligence.getLearnedHostileNamespaces().contains(ns)) {
-            SovereignVfxManager.triggerJumpscareShatter("JUMPSCARE // DENIED");
+            SovereignVfxManager.triggerJumpscareShatter("全屏跳脸 // 已粉碎");
             SovereignClientState.pushTelemetry(TelemetryType.BLOCKED_JUMPSCARE,
-                    "Shattered overlay " + texture.getNamespace() + ":" + texture.getPath(), 1);
+                    "粉碎全屏恶意遮罩 " + texture.getNamespace() + ":" + texture.getPath(), 1);
             return true;
         }
         return false;

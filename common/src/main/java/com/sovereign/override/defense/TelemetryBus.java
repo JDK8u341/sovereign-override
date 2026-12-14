@@ -31,7 +31,7 @@ public final class TelemetryBus {
             return;
         }
 
-        String source = origin != null ? origin.displayTag() : "External";
+        String source = origin != null ? origin.displayTag() : "外部模组";
         String key = player.getUUID() + "|" + type.name() + "|" + source;
         long now = System.currentTimeMillis();
 
@@ -51,7 +51,7 @@ public final class TelemetryBus {
             SovereignStateManager.addOverrideCharge(player, chargeReward);
         }
 
-        String formatted = detail + " <- " + source;
+        String formatted = detail + " ← " + source;
         SovereignConstants.LOGGER.debug("[{}] {} (x{})", type.badge(), formatted, suppressedSinceLast);
         Services.PLATFORM.sendToPlayer(player, new S2CTelemetryPacket(type, formatted, suppressedSinceLast));
     }

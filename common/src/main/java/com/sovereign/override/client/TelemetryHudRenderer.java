@@ -56,10 +56,10 @@ public final class TelemetryHudRenderer {
 
         // Minimal Sovereign Status Ribbon (top-right, ONLY visible while Ascended)
         if (SovereignClientState.isAscended()) {
-            StringBuilder flags = new StringBuilder("SOVEREIGN // ROOT");
-            if (SovereignClientState.isPhaseWalk()) flags.append(" · PHASE");
+            StringBuilder flags = new StringBuilder("主权覆写 // 降临态");
+            if (SovereignClientState.isPhaseWalk()) flags.append(" · 穿墙");
             if (SovereignClientState.isSandevistanActive()) flags.append(" · 0.2x");
-            if (SovereignClientState.isStealthFlight()) flags.append(" · FLT");
+            if (SovereignClientState.isStealthFlight()) flags.append(" · 浮空");
             String header = flags.toString();
 
             int textW = font.width(header);

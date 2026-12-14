@@ -30,7 +30,7 @@ public abstract class InventoryDefenseMixin {
             if (player instanceof ServerPlayer sp) {
                 CallerInspector.CallerOrigin origin = CallerInspector.identifyExternalCaller();
                 TelemetryBus.reportIntercept(sp, TelemetryType.BLOCKED_INVENTORY_WIPE,
-                        "Inventory.clearContent()", origin, 10.0F);
+                        "拦截恶意清空背包", origin, 10.0F);
             }
             ci.cancel();
         }
