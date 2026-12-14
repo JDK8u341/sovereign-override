@@ -2,15 +2,19 @@ package com.sovereign.override.command;
 
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
+import com.sovereign.override.combat.CombatActionEngine;
 import com.sovereign.override.config.SovereignConfig;
 import com.sovereign.override.core.SovereignFeature;
 import com.sovereign.override.core.SovereignPermissions;
 import com.sovereign.override.core.SovereignStateManager;
 import com.sovereign.override.defense.EntityControlRegistry;
+import com.sovereign.override.defense.RealitySnapshotManager;
 import com.sovereign.override.defense.SovereignDamageEngine;
 import com.sovereign.override.defense.TelemetryBus;
 import com.sovereign.override.defense.TelemetryType;
 import com.sovereign.override.defense.ThreatIntelligence;
+import com.sovereign.override.network.S2CVfxPacket;
+import com.sovereign.override.orbital.SmartOrbitalLanceEngine;
 import com.sovereign.override.platform.Services;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
@@ -74,14 +78,12 @@ public final class SovereignCommands {
                             if (!SovereignPermissions.canUse(player, SovereignFeature.DEPRIVILEGE)) {
                                 return 0;
                             }
-                            Entity target = findLookedAtEntity(player, 48.0D);
+                            Entity target = findLookedAtEntity(player, 64.0D);
                             if (target == null) {
                                 ctx.getSource().sendFailure(Component.literal("[SOVEREIGN] No entity in crosshair."));
                                 return 0;
                             }
                             EntityControlRegistry.stripPrivileges(target, player);
-                            ctx.getSource().sendSuccess(() -> Component.literal("[SOVEREIGN] Stripped privileges from " + target.getName().getString())
-                                    .withStyle(ChatFormatting.AQUA), false);
                             return 1;
                         }))
                 .then(Commands.literal("strike")
@@ -92,8 +94,33 @@ public final class SovereignCommands {
                                 ctx.getSource().sendFailure(Component.literal("[SOVEREIGN] No entity in crosshair."));
                                 return 0;
                             }
-                            Vec3 kb = target.position().subtract(player.position()).normalize().scale(1.2).add(0, 0.4, 0);
+                            Vec3 kb = target.position().subtract(player.position()).normalize().scale(1.4).add(0, 0.4, 0);
                             SovereignDamageEngine.applySovereignDamage(player.serverLevel(), target, player, 35.0F, kb);
+                            return 1;
+                        }))
+                .then(Commands.literal("execute")
+                        .executes(ctx -> {
+                            ServerPlayer player = ctx.getSource().getPlayerOrException();
+                            Entity target = findLookedAtEntity(player, 48.0D);
+                            if (target == null) {
+                                ctx.getSource().sendFailure(Component.literal("[SOVEREIGN] No entity in crosshair."));
+                                return 0;
+                            }
+                            CombatActionEngine.performPointBlankExecution(player, target);
+                            return 1;
+                        }))
+                .then(Commands.literal("orbital")
+                        .executes(ctx -> runOrbital(ctx.getSource(), false))
+                        .then(Commands.literal("wrath").executes(ctx -> runOrbital(ctx.getSource(), true))))
+                .then(Commands.literal("rollback")
+                        .executes(ctx -> {
+                            ServerPlayer player = ctx.getSource().getPlayerOrException();
+                            if (!SovereignPermissions.canUse(player, SovereignFeature.REALITY_ROLLBACK)) {
+                                return 0;
+                            }
+                            int restored = RealitySnapshotManager.rollbackLatest(player.serverLevel(), player);
+                            ctx.getSource().sendSuccess(() -> Component.literal("[SOVEREIGN] Reality Rollback restored " + restored + " blocks.")
+                                    .withStyle(ChatFormatting.AQUA), false);
                             return 1;
                         }))
                 .then(Commands.literal("hijack")
@@ -134,6 +161,19 @@ public final class SovereignCommands {
                             ctx.getSource().sendSuccess(() -> Component.literal("[SOVEREIGN] Cleared all Quarantine entries.").withStyle(ChatFormatting.AQUA), false);
                             return 1;
                         })))
+                .then(Commands.literal("theme")
+                        .then(Commands.literal("cyan").executes(ctx -> setTheme(ctx.getSource(), "DUAL_CYAN_CRIMSON")))
+                        .then(Commands.literal("gold").executes(ctx -> setTheme(ctx.getSource(), "DUAL_GOLD_CRIMSON")))
+                        .then(Commands.literal("blackwall").executes(ctx -> setTheme(ctx.getSource(), "BLACKWALL_CRIMSON"))))
+                .then(Commands.literal("testshatter")
+                        .executes(ctx -> {
+                            ServerPlayer player = ctx.getSource().getPlayerOrException();
+                            Services.PLATFORM.sendToPlayer(player, S2CVfxPacket.simple(
+                                    S2CVfxPacket.VfxType.JUMPSCARE_SHATTER,
+                                    player.getX(), player.getY(), player.getZ(), 0, 0, 0, 1.0F, 0
+                            ));
+                            return 1;
+                        }))
                 .then(Commands.literal("reload")
                         .executes(ctx -> {
                             SovereignConfig.loadAll();
@@ -148,8 +188,8 @@ public final class SovereignCommands {
                                             + " | RenderEnv=" + Services.PLATFORM.detectRenderEnvironmentSummary()
                                             + " | Ascended=" + SovereignStateManager.isAscended(player)
                                             + " | StealthCreative=" + player.isCreative()
-                                            + " | TotalIntercepts=" + TelemetryBus.getTotalIntercepts()
-                                            + " | LearnedHostileMods=" + ThreatIntelligence.getLearnedHostileNamespaces().size()
+                                            + " | Intercepts=" + TelemetryBus.getTotalIntercepts()
+                                            + " | Snapshots=" + RealitySnapshotManager.pendingSnapshotCount(player.serverLevel().dimension())
                                             + " | Quarantined=" + EntityControlRegistry.getQuarantinedTypes().size()
                             ).withStyle(ChatFormatting.AQUA), false);
                             return 1;
@@ -157,19 +197,35 @@ public final class SovereignCommands {
         );
     }
 
+    private static int runOrbital(CommandSourceStack source, boolean wrath) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+        ServerPlayer player = source.getPlayerOrException();
+        Entity target = findLookedAtEntity(player, 96.0D);
+        if (target == null) {
+            source.sendFailure(Component.literal("[SOVEREIGN] No target entity in crosshair (up to 96m)."));
+            return 0;
+        }
+        SmartOrbitalLanceEngine.launchSmartLance(player, target, wrath);
+        return 1;
+    }
+
+    private static int setTheme(CommandSourceStack source, String preset) {
+        SovereignConfig.client().themePreset = preset;
+        SovereignConfig.saveClientTheme();
+        source.sendSuccess(() -> Component.literal("[SOVEREIGN] Theme switched to " + preset).withStyle(ChatFormatting.AQUA), false);
+        return 1;
+    }
+
     private static int runHijack(CommandSourceStack source, EntityControlRegistry.HijackMode mode) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
         ServerPlayer player = source.getPlayerOrException();
         if (!SovereignPermissions.canUse(player, SovereignFeature.AI_HIJACK)) {
             return 0;
         }
-        Entity target = findLookedAtEntity(player, 48.0D);
+        Entity target = findLookedAtEntity(player, 64.0D);
         if (target == null) {
             source.sendFailure(Component.literal("[SOVEREIGN] No entity in crosshair."));
             return 0;
         }
         EntityControlRegistry.hijackEntity(target, mode, player, 240);
-        source.sendSuccess(() -> Component.literal("[SOVEREIGN] Hijacked " + target.getName().getString() + " -> " + mode.name())
-                .withStyle(ChatFormatting.AQUA), false);
         return 1;
     }
 
@@ -178,7 +234,7 @@ public final class SovereignCommands {
         if (!SovereignPermissions.canUse(player, SovereignFeature.EXECUTION)) {
             return 0;
         }
-        Entity target = findLookedAtEntity(player, 48.0D);
+        Entity target = findLookedAtEntity(player, 64.0D);
         if (target == null) {
             source.sendFailure(Component.literal("[SOVEREIGN] No entity in crosshair."));
             return 0;

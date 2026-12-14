@@ -1,5 +1,6 @@
 package com.sovereign.override.client;
 
+import com.sovereign.override.client.vfx.ShatterOverlayRenderer;
 import com.sovereign.override.config.SovereignConfig;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -8,10 +9,11 @@ import net.minecraft.client.gui.GuiGraphics;
 import java.util.List;
 
 /**
- * Restrained Digital Divinity Telemetry HUD.
- * - Zero visual clutter while Dormant
- * - Pure standard GuiGraphics pass (100% safe with Sodium/Embeddium, Iris/Oculus, and Veil)
- * - Strict 3-color discipline: Obsidian Glass + Pure White + Astral Cyan/Gold + Surgical Crimson
+ * Unified Digital Divinity HUD Pass:
+ * 1) Telemetry Intercept Cards & Sovereign Status Ribbon
+ * 2) Diegetic 3D-Projected Spatial Quickhack Stack
+ * 3) Last-Stand Banner & Jumpscare/Death Shatter Shards
+ * Zero clutter when Dormant; 100% pure GuiGraphics safe with Sodium/Embeddium, Iris/Oculus, Exordium & Veil.
  */
 public final class TelemetryHudRenderer {
     private static final int COLOR_OBSIDIAN_BG = 0xCC0B0E14;
@@ -29,13 +31,17 @@ public final class TelemetryHudRenderer {
             return;
         }
 
+        // Render Diegetic Quickhack Overlay & Shatter/Last-Stand Effects first
+        QuickhackOverlayRenderer.render(graphics, partialTick);
+        ShatterOverlayRenderer.render(graphics, partialTick);
+
         int screenW = mc.getWindow().getGuiScaledWidth();
         int screenH = mc.getWindow().getGuiScaledHeight();
         Font font = mc.font;
 
         int accentColor = resolvePrimaryAccent();
 
-        // 1. Brief 0.3s surgical crimson hairline border flash when blocking a malicious call
+        // Brief 0.3s surgical crimson hairline border flash when blocking a malicious call
         float flash = SovereignClientState.getCrimsonFlashAlpha();
         if (flash > 0.01F) {
             int alpha = (int) (flash * 140.0F);
@@ -48,11 +54,16 @@ public final class TelemetryHudRenderer {
 
         int cursorY = 12;
 
-        // 2. Minimal Sovereign Status Ribbon (top-right, ONLY visible while Ascended)
+        // Minimal Sovereign Status Ribbon (top-right, ONLY visible while Ascended)
         if (SovereignClientState.isAscended()) {
-            String header = "SOVEREIGN // ROOT ACTIVE";
+            StringBuilder flags = new StringBuilder("SOVEREIGN // ROOT");
+            if (SovereignClientState.isPhaseWalk()) flags.append(" · PHASE");
+            if (SovereignClientState.isSandevistanActive()) flags.append(" · 0.2x");
+            if (SovereignClientState.isStealthFlight()) flags.append(" · FLT");
+            String header = flags.toString();
+
             int textW = font.width(header);
-            int boxW = Math.max(textW + 16, 148);
+            int boxW = Math.max(textW + 16, 152);
             int x1 = screenW - 10;
             int x0 = x1 - boxW;
             int boxH = 22;
@@ -61,7 +72,6 @@ public final class TelemetryHudRenderer {
             graphics.fill(x1 - 2, cursorY, x1, cursorY + boxH, accentColor);
             graphics.drawString(font, header, x0 + 7, cursorY + 4, COLOR_PURE_WHITE, false);
 
-            // Thin override charge bar
             float chargeRatio = Math.max(0.0F, Math.min(1.0F, SovereignClientState.getOverrideCharge() / 100.0F));
             int barX0 = x0 + 7;
             int barX1 = x1 - 7;
@@ -75,7 +85,7 @@ public final class TelemetryHudRenderer {
             cursorY += boxH + 6;
         }
 
-        // 3. Telemetry Intercept Toasts (always visible when an intercept or protocol occurs)
+        // Telemetry Intercept Toasts
         if (!SovereignConfig.client().showTelemetryToasts) {
             return;
         }

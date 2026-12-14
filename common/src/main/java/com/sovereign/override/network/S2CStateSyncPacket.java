@@ -5,7 +5,15 @@ import com.sovereign.override.client.SovereignClientState;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 
-public record S2CStateSyncPacket(boolean ascended, boolean phaseWalk, boolean sandevistanActive, float overrideCharge) implements SovereignPacket {
+public record S2CStateSyncPacket(
+        boolean ascended,
+        boolean phaseWalk,
+        boolean sandevistanActive,
+        boolean stealthFlight,
+        boolean trueSight,
+        boolean lastStandActive,
+        float overrideCharge
+) implements SovereignPacket {
     public static final ResourceLocation ID = SovereignConstants.id("s2c_state_sync");
 
     @Override
@@ -18,6 +26,9 @@ public record S2CStateSyncPacket(boolean ascended, boolean phaseWalk, boolean sa
         buf.writeBoolean(ascended);
         buf.writeBoolean(phaseWalk);
         buf.writeBoolean(sandevistanActive);
+        buf.writeBoolean(stealthFlight);
+        buf.writeBoolean(trueSight);
+        buf.writeBoolean(lastStandActive);
         buf.writeFloat(overrideCharge);
     }
 
@@ -26,11 +37,16 @@ public record S2CStateSyncPacket(boolean ascended, boolean phaseWalk, boolean sa
                 buf.readBoolean(),
                 buf.readBoolean(),
                 buf.readBoolean(),
+                buf.readBoolean(),
+                buf.readBoolean(),
+                buf.readBoolean(),
                 buf.readFloat()
         );
     }
 
     public void handleClient() {
-        SovereignClientState.applyServerSync(ascended, phaseWalk, sandevistanActive, overrideCharge);
+        SovereignClientState.applyServerSync(
+                ascended, phaseWalk, sandevistanActive, stealthFlight, trueSight, lastStandActive, overrideCharge
+        );
     }
 }

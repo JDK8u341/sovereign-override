@@ -10,6 +10,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.RegisterCommandsEvent;
+import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.EntityAttributeCreationEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.event.server.ServerStoppingEvent;
@@ -42,6 +43,7 @@ public final class SovereignOverrideForge {
 
         IEventBus forgeBus = MinecraftForge.EVENT_BUS;
         forgeBus.addListener(this::onRegisterCommands);
+        forgeBus.addListener(this::onServerTick);
         forgeBus.addListener(this::onPlayerLogin);
         forgeBus.addListener(this::onPlayerLogout);
         forgeBus.addListener(this::onServerStopping);
@@ -53,6 +55,12 @@ public final class SovereignOverrideForge {
 
     private void onRegisterCommands(RegisterCommandsEvent event) {
         SovereignCommands.register(event.getDispatcher());
+    }
+
+    private void onServerTick(TickEvent.ServerTickEvent event) {
+        if (event.phase == TickEvent.Phase.END) {
+            SovereignOverrideCommon.onServerTick(event.getServer());
+        }
     }
 
     private void onPlayerLogin(PlayerEvent.PlayerLoggedInEvent event) {

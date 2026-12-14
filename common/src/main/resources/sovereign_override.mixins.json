@@ -12,12 +12,23 @@
     "EntityDefenseMixin",
     "InventoryDefenseMixin",
     "LivingEntityDefenseMixin",
+    "MinecraftServerKernelMixin",
+    "PlayerMovementMixin",
     "ServerGamePacketListenerDefenseMixin",
     "ServerLevelControlMixin",
     "ServerPlayerDefenseMixin",
     "SynchedEntityDataDefenseMixin"
   ],
-  "client": [],
+  "client": [
+    "client.CameraLockDefenseMixin",
+    "client.FogRendererSensoryMixin",
+    "client.GameRendererSensoryMixin",
+    "client.GuiGraphicsJumpscareMixin",
+    "client.MinecraftClientKernelMixin",
+    "client.MouseHandlerQuickhackMixin",
+    "client.SoundEngineDefenseMixin",
+    "client.WindowKernelMixin"
+  ],
   "injectors": {
     "defaultRequire": 1
   }

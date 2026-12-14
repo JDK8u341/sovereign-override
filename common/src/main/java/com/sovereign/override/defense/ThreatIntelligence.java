@@ -118,6 +118,33 @@ public final class ThreatIntelligence {
         return key != null && !"minecraft".equals(key.getNamespace()) && living.isInvulnerable();
     }
 
+    public static boolean isKnownOrLearnedHostileCaller(CallerInspector.CallerOrigin origin) {
+        if (origin == null) {
+            return false;
+        }
+        String pkg = origin.inferredPackage();
+        if (pkg == null || "minecraft".equals(pkg) || "unknown".equals(pkg)) {
+            return false;
+        }
+        if (LEARNED_HOSTILE_PACKAGES.contains(pkg)) {
+            return true;
+        }
+        String lowerCls = origin.className().toLowerCase();
+        if (lowerCls.contains("testhorrordummy")) {
+            return true;
+        }
+        if (lowerCls.startsWith("com.sp.") || lowerCls.contains("horrormessages") || lowerCls.contains("enhancedvisuals")) {
+            return true;
+        }
+        for (String ns : SovereignConfig.server().knownHostileNamespaces) {
+            String token = ns.replace("-", "").replace("_", "");
+            if (token.length() >= 5 && lowerCls.replace("_", "").contains(token)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     public static Set<String> getLearnedHostilePackages() {
         return Collections.unmodifiableSet(LEARNED_HOSTILE_PACKAGES);
     }

@@ -1,5 +1,6 @@
 package com.sovereign.override.mixin;
 
+import com.sovereign.override.core.TimeDilationManager;
 import com.sovereign.override.defense.EntityControlRegistry;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
@@ -10,15 +11,20 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * Layer 2 Caller-Side Control:
+ * Layer 2 Caller-Side Control + Selective Bullet-Time Dilation:
  * Intercepts entity ticking and entity spawning at ServerLevel before any horror subclass code executes.
  */
 @Mixin(value = ServerLevel.class, priority = 2147483000)
 public abstract class ServerLevelControlMixin {
 
     @Inject(method = "tickNonPassenger", at = @At("HEAD"), cancellable = true)
-    private void sovereign$hijackEntityTick(Entity entity, CallbackInfo ci) {
-        if (EntityControlRegistry.handleServerEntityTick((ServerLevel) (Object) this, entity)) {
+    private void sovereign$hijackOrDilateEntityTick(Entity entity, CallbackInfo ci) {
+        ServerLevel self = (ServerLevel) (Object) this;
+        if (EntityControlRegistry.handleServerEntityTick(self, entity)) {
+            ci.cancel();
+            return;
+        }
+        if (TimeDilationManager.shouldDilateEntityTick(self, entity)) {
             ci.cancel();
         }
     }

@@ -67,6 +67,7 @@ public class TestHorrorDummyEntity extends Monster {
     }
 
     @Override
+    @SuppressWarnings("unchecked")
     public void remove(RemovalReason reason) {
         // Simulates overridden remove() + malicious resurrection attempt!
         if (!this.level().isClientSide() && this.level() instanceof ServerLevel sl && reason == RemovalReason.KILLED) {

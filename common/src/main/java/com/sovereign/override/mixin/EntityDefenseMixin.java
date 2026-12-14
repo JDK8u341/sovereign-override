@@ -1,5 +1,6 @@
 package com.sovereign.override.mixin;
 
+import com.sovereign.override.client.SovereignClientState;
 import com.sovereign.override.core.SovereignInternalContext;
 import com.sovereign.override.core.SovereignStateManager;
 import com.sovereign.override.defense.CallerInspector;
@@ -74,6 +75,18 @@ public abstract class EntityDefenseMixin {
         Entity self = (Entity) (Object) this;
         if (EntityControlRegistry.isStripped(self.getUUID())) {
             cir.setReturnValue(false);
+        }
+    }
+
+    @Inject(method = "isInWall", at = @At("HEAD"), cancellable = true)
+    private void sovereign$preventSuffocationDuringPhaseWalk(CallbackInfoReturnable<Boolean> cir) {
+        if ((Object) this instanceof Player player) {
+            boolean phaseWalk = player.level().isClientSide()
+                    ? SovereignClientState.isPhaseWalk()
+                    : SovereignStateManager.isPhaseWalking(player);
+            if (phaseWalk) {
+                cir.setReturnValue(false);
+            }
         }
     }
 }

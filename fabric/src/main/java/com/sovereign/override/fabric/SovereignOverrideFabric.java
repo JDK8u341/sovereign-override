@@ -5,9 +5,12 @@ import com.sovereign.override.SovereignOverrideCommon;
 import com.sovereign.override.command.SovereignCommands;
 import com.sovereign.override.entity.TestHorrorDummyEntity;
 import com.sovereign.override.network.C2SActionPacket;
+import com.sovereign.override.network.C2SCombatPacket;
+import com.sovereign.override.network.C2SQuickhackPacket;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
@@ -37,9 +40,19 @@ public final class SovereignOverrideFabric implements ModInitializer {
             C2SActionPacket packet = C2SActionPacket.decode(buf);
             server.execute(() -> packet.handleServer(player));
         });
+        ServerPlayNetworking.registerGlobalReceiver(C2SQuickhackPacket.ID, (server, player, handler, buf, responseSender) -> {
+            C2SQuickhackPacket packet = C2SQuickhackPacket.decode(buf);
+            server.execute(() -> packet.handleServer(player));
+        });
+        ServerPlayNetworking.registerGlobalReceiver(C2SCombatPacket.ID, (server, player, handler, buf, responseSender) -> {
+            C2SCombatPacket packet = C2SCombatPacket.decode(buf);
+            server.execute(() -> packet.handleServer(player));
+        });
 
         CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) ->
                 SovereignCommands.register(dispatcher));
+
+        ServerTickEvents.END_SERVER_TICK.register(SovereignOverrideCommon::onServerTick);
 
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) ->
                 SovereignOverrideCommon.onPlayerJoin(handler.getPlayer()));

@@ -117,8 +117,10 @@ public final class SovereignConfig {
             }
             if (knownHostileNamespaces == null || knownHostileNamespaces.isEmpty()) {
                 knownHostileNamespaces = new LinkedHashSet<>();
-                // First-batch modpacks & notorious horror mod namespaces
+                // First-batch modpacks & notorious horror mod namespaces (verified against local PCL packs)
                 knownHostileNamespaces.add("thebrokenscript");
+                knownHostileNamespaces.add("spb-revamped");
+                knownHostileNamespaces.add("horrormessages");
                 knownHostileNamespaces.add("cave_dweller");
                 knownHostileNamespaces.add("cavedweller");
                 knownHostileNamespaces.add("man_from_the_fog");

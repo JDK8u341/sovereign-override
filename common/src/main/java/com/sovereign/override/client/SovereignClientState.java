@@ -1,5 +1,7 @@
 package com.sovereign.override.client;
 
+import com.sovereign.override.client.audio.SovereignAudioEngine;
+import com.sovereign.override.client.vfx.SovereignVfxManager;
 import com.sovereign.override.defense.TelemetryType;
 
 import java.util.ArrayDeque;
@@ -9,6 +11,7 @@ import java.util.List;
 
 /**
  * Client-side synced Sovereign state and sleek telemetry notification queue.
+ * Deliberately free of net.minecraft.client.* imports so shared mixins stay dedicated-server safe.
  */
 public final class SovereignClientState {
     private static final int MAX_TOASTS = 5;
@@ -17,6 +20,9 @@ public final class SovereignClientState {
     private static volatile boolean ascended = false;
     private static volatile boolean phaseWalk = false;
     private static volatile boolean sandevistanActive = false;
+    private static volatile boolean stealthFlight = false;
+    private static volatile boolean trueSight = false;
+    private static volatile boolean lastStandActive = false;
     private static volatile float overrideCharge = 0.0F;
     private static volatile long lastCrimsonFlashMs = 0L;
 
@@ -26,17 +32,29 @@ public final class SovereignClientState {
 
     public record TelemetryToast(TelemetryType type, String detail, int count, long createdMs) {}
 
-    public static void applyServerSync(boolean isAscended, boolean isPhaseWalk, boolean isSandevistan, float charge) {
+    public static void applyServerSync(boolean isAscended, boolean isPhaseWalk, boolean isSandevistan,
+                                       boolean isStealthFlight, boolean isTrueSight, boolean isLastStand, float charge) {
+        boolean prevAscended = ascended;
         ascended = isAscended;
         phaseWalk = isPhaseWalk;
         sandevistanActive = isSandevistan;
+        stealthFlight = isStealthFlight;
+        trueSight = isTrueSight;
+        lastStandActive = isLastStand;
         overrideCharge = charge;
+
+        if (prevAscended != isAscended) {
+            SovereignAudioEngine.onAscendStateChanged(isAscended);
+        }
     }
 
     public static void pushTelemetry(TelemetryType type, String detail, int count) {
         long now = System.currentTimeMillis();
         if (type.isCrimsonAlert()) {
             lastCrimsonFlashMs = now;
+            if (type == TelemetryType.BLOCKED_KILL || type == TelemetryType.BLOCKED_DISCONNECT || type == TelemetryType.BLOCKED_KERNEL_EXIT) {
+                SovereignAudioEngine.play(SovereignAudioEngine.Sfx.INTERCEPT_SHATTER);
+            }
         }
         synchronized (TOASTS) {
             TOASTS.addFirst(new TelemetryToast(type, detail, count, now));
@@ -56,21 +74,13 @@ public final class SovereignClientState {
         return out;
     }
 
-    public static boolean isAscended() {
-        return ascended;
-    }
-
-    public static boolean isPhaseWalk() {
-        return phaseWalk;
-    }
-
-    public static boolean isSandevistanActive() {
-        return sandevistanActive;
-    }
-
-    public static float getOverrideCharge() {
-        return overrideCharge;
-    }
+    public static boolean isAscended() { return ascended; }
+    public static boolean isPhaseWalk() { return phaseWalk; }
+    public static boolean isSandevistanActive() { return sandevistanActive; }
+    public static boolean isStealthFlight() { return stealthFlight; }
+    public static boolean isTrueSight() { return trueSight; }
+    public static boolean isLastStandActive() { return lastStandActive; }
+    public static float getOverrideCharge() { return overrideCharge; }
 
     public static float getCrimsonFlashAlpha() {
         long dt = System.currentTimeMillis() - lastCrimsonFlashMs;
@@ -84,9 +94,15 @@ public final class SovereignClientState {
         ascended = false;
         phaseWalk = false;
         sandevistanActive = false;
+        stealthFlight = false;
+        trueSight = false;
+        lastStandActive = false;
         overrideCharge = 0.0F;
         synchronized (TOASTS) {
             TOASTS.clear();
         }
+        SovereignVfxManager.clearAll();
+        SovereignAudioEngine.stopCustomBgm();
+        QuickhackClientController.cancelSession();
     }
 }

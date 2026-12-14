@@ -1,11 +1,17 @@
 package com.sovereign.override;
 
+import com.sovereign.override.combat.CombatActionEngine;
+import com.sovereign.override.combat.LastStandSystem;
 import com.sovereign.override.config.SovereignConfig;
+import com.sovereign.override.core.QuickhackChainExecutor;
 import com.sovereign.override.core.SovereignStateManager;
 import com.sovereign.override.defense.EntityControlRegistry;
+import com.sovereign.override.defense.RealitySnapshotManager;
 import com.sovereign.override.defense.TelemetryBus;
 import com.sovereign.override.defense.ThreatIntelligence;
+import com.sovereign.override.orbital.SmartOrbitalLanceEngine;
 import com.sovereign.override.platform.Services;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 
 public final class SovereignOverrideCommon {
@@ -19,6 +25,16 @@ public final class SovereignOverrideCommon {
                 Services.PLATFORM.detectRenderEnvironmentSummary());
     }
 
+    public static void onServerTick(MinecraftServer server) {
+        if (server == null) {
+            return;
+        }
+        QuickhackChainExecutor.tickServer(server);
+        CombatActionEngine.tickServer(server);
+        SmartOrbitalLanceEngine.tickServer(server);
+        LastStandSystem.tickServer(server);
+    }
+
     public static void onPlayerJoin(ServerPlayer player) {
         SovereignStateManager.syncToClient(player);
     }
@@ -30,6 +46,11 @@ public final class SovereignOverrideCommon {
     public static void onServerStopping() {
         SovereignStateManager.clearAll();
         EntityControlRegistry.clearAll();
+        QuickhackChainExecutor.clearAll();
+        CombatActionEngine.clearAll();
+        SmartOrbitalLanceEngine.clearAll();
+        LastStandSystem.clearAll();
+        RealitySnapshotManager.clearAll();
         TelemetryBus.clear();
         ThreatIntelligence.clearLearned();
     }
