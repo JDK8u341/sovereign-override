@@ -322,8 +322,8 @@ public final class CombatActionEngine {
                 player.getId()
         ));
 
-        // Execute unstoppable Layer 2 hard purge + anti-resurrection Quarantine!
-        EntityControlRegistry.hardPurge(level, target, player, EntityControlRegistry.defaultQuarantineSeconds());
+        // Execute unstoppable Layer 2 hard purge on THIS entity only (does NOT ban species from respawning!)
+        EntityControlRegistry.hardPurge(level, target, player, 0);
     }
 
     public static void startGravitySlam(ServerPlayer player, Entity target) {

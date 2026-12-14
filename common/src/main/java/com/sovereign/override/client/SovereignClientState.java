@@ -14,8 +14,8 @@ import java.util.List;
  * Deliberately free of net.minecraft.client.* imports so shared mixins stay dedicated-server safe.
  */
 public final class SovereignClientState {
-    private static final int MAX_TOASTS = 5;
-    private static final long TOAST_LIFETIME_MS = 3800L;
+    private static final int MAX_TOASTS = 3;
+    private static final long TOAST_LIFETIME_MS = 3200L;
 
     private static volatile boolean ascended = false;
     private static volatile boolean phaseWalk = false;
@@ -24,6 +24,7 @@ public final class SovereignClientState {
     private static volatile boolean trueSight = false;
     private static volatile boolean lastStandActive = false;
     private static volatile float overrideCharge = 0.0F;
+    private static volatile List<String> quarantinedTypes = List.of();
     private static volatile long lastCrimsonFlashMs = 0L;
 
     private static final Deque<TelemetryToast> TOASTS = new ArrayDeque<>();
@@ -33,7 +34,8 @@ public final class SovereignClientState {
     public record TelemetryToast(TelemetryType type, String detail, int count, long createdMs) {}
 
     public static void applyServerSync(boolean isAscended, boolean isPhaseWalk, boolean isSandevistan,
-                                       boolean isStealthFlight, boolean isTrueSight, boolean isLastStand, float charge) {
+                                       boolean isStealthFlight, boolean isTrueSight, boolean isLastStand,
+                                       float charge, List<String> sealedTypes) {
         boolean prevAscended = ascended;
         ascended = isAscended;
         phaseWalk = isPhaseWalk;
@@ -42,6 +44,7 @@ public final class SovereignClientState {
         trueSight = isTrueSight;
         lastStandActive = isLastStand;
         overrideCharge = charge;
+        quarantinedTypes = sealedTypes != null ? List.copyOf(sealedTypes) : List.of();
 
         if (prevAscended != isAscended) {
             SovereignAudioEngine.onAscendStateChanged(isAscended);
@@ -57,7 +60,20 @@ public final class SovereignClientState {
             }
         }
         synchronized (TOASTS) {
-            TOASTS.addFirst(new TelemetryToast(type, detail, count, now));
+            // Coalesce identical toast types in-place so the HUD NEVER spams duplicate stacked cards!
+            TelemetryToast existing = null;
+            for (TelemetryToast t : TOASTS) {
+                if (t.type() == type) {
+                    existing = t;
+                    break;
+                }
+            }
+            if (existing != null) {
+                TOASTS.remove(existing);
+                TOASTS.addFirst(new TelemetryToast(type, detail, existing.count() + Math.max(1, count), now));
+            } else {
+                TOASTS.addFirst(new TelemetryToast(type, detail, Math.max(1, count), now));
+            }
             while (TOASTS.size() > MAX_TOASTS) {
                 TOASTS.removeLast();
             }
@@ -81,6 +97,8 @@ public final class SovereignClientState {
     public static boolean isTrueSight() { return trueSight; }
     public static boolean isLastStandActive() { return lastStandActive; }
     public static float getOverrideCharge() { return overrideCharge; }
+    public static int getQuarantinedCount() { return quarantinedTypes.size(); }
+    public static List<String> getQuarantinedTypes() { return quarantinedTypes; }
 
     public static float getCrimsonFlashAlpha() {
         long dt = System.currentTimeMillis() - lastCrimsonFlashMs;
@@ -98,6 +116,7 @@ public final class SovereignClientState {
         trueSight = false;
         lastStandActive = false;
         overrideCharge = 0.0F;
+        quarantinedTypes = List.of();
         synchronized (TOASTS) {
             TOASTS.clear();
         }

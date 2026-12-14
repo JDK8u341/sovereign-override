@@ -55,7 +55,7 @@
 - `/sovereign execute` / `/sovereign strip` / `/sovereign strike` / `/sovereign purge [封印秒数]`
 - `/sovereign hijack <freeze|flee|infight|suspend|release>` — AI 支配（定身 / 恐惧逃窜 / 互殴 / 悬空 / 释放）
 - `/sovereign rollback` — 现实快照回滚，一键复原地形
-- `/sovereign quarantine <list|clear>` — 查看或清空反复活概念封印列表
+- `/sovereign quarantine <list|unseal <物种>|clear>` — 查看、按物种精准解封或清空概念封印列表
 - `/sovereign theme <cyan|gold|blackwall>` — 实时切换主题色（星穹青 / 神权流金 / 黑墙猩红）
 - `/sovereign testshatter` — 预览跳脸斜切碎屏演出
 - `/sovereign status` / `/sovereign reload` — 查看运行状态或热重载配置

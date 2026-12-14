@@ -18,6 +18,8 @@ import com.sovereign.override.platform.Services;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.arguments.ResourceLocationArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
@@ -138,7 +140,7 @@ public final class SovereignCommands {
                             return 0;
                         })))
                 .then(Commands.literal("purge")
-                        .executes(ctx -> runPurge(ctx.getSource(), EntityControlRegistry.defaultQuarantineSeconds()))
+                        .executes(ctx -> runPurge(ctx.getSource(), 0))
                         .then(Commands.argument("quarantineSeconds", IntegerArgumentType.integer(0, 86400))
                                 .executes(ctx -> runPurge(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "quarantineSeconds")))))
                 .then(Commands.literal("quarantine")
@@ -155,9 +157,28 @@ public final class SovereignCommands {
                             }
                             return 1;
                         }))
+                        .then(Commands.literal("unseal")
+                                .then(Commands.argument("species", ResourceLocationArgument.id())
+                                        .suggests((ctx, builder) -> SharedSuggestionProvider.suggest(EntityControlRegistry.getQuarantinedTypeIds(), builder))
+                                        .executes(ctx -> {
+                                            ResourceLocation id = ResourceLocationArgument.getId(ctx, "species");
+                                            boolean removed = EntityControlRegistry.unsealEntityType(id);
+                                            if (ctx.getSource().getEntity() instanceof ServerPlayer sp) {
+                                                SovereignStateManager.syncToClient(sp);
+                                            }
+                                            if (removed) {
+                                                ctx.getSource().sendSuccess(() -> Component.literal("[主权覆写] 已精准解封物种：" + id + "，该物种已恢复正常刷新。").withStyle(ChatFormatting.AQUA), false);
+                                                return 1;
+                                            }
+                                            ctx.getSource().sendFailure(Component.literal("[主权覆写] 未在封印列表中找到物种：" + id));
+                                            return 0;
+                                        })))
                         .then(Commands.literal("clear").executes(ctx -> {
-                            EntityControlRegistry.clearQuarantine();
-                            ctx.getSource().sendSuccess(() -> Component.literal("[主权覆写] 已清空所有概念封印记录。").withStyle(ChatFormatting.AQUA), false);
+                            int cleared = EntityControlRegistry.clearQuarantine();
+                            if (ctx.getSource().getEntity() instanceof ServerPlayer sp) {
+                                SovereignStateManager.syncToClient(sp);
+                            }
+                            ctx.getSource().sendSuccess(() -> Component.literal("[主权覆写] 已解除全部 " + cleared + " 项概念封印，怪物恢复正常刷新。").withStyle(ChatFormatting.AQUA), false);
                             return 1;
                         })))
                 .then(Commands.literal("theme")
@@ -239,6 +260,7 @@ public final class SovereignCommands {
             return 0;
         }
         EntityControlRegistry.hardPurge(player.serverLevel(), target, player, quarantineSeconds);
+        SovereignStateManager.syncToClient(player);
         return 1;
     }
 

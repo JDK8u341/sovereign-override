@@ -28,6 +28,8 @@ public final class QuickhackClientController {
     private static boolean active = false;
     private static int lockedEntityId = -1;
     private static int selectedIndex = 0;
+    private static boolean unsealSubmenuOpen = false;
+    private static int submenuSelectedIndex = 0;
     private static final List<QuickhackProtocol> QUEUED_COMBO = new ArrayList<>();
 
     private QuickhackClientController() {}
@@ -44,12 +46,27 @@ public final class QuickhackClientController {
         return selectedIndex;
     }
 
+    public static boolean isUnsealSubmenuOpen() {
+        return unsealSubmenuOpen && lockedEntityId < 0;
+    }
+
+    public static int getSubmenuSelectedIndex() {
+        return submenuSelectedIndex;
+    }
+
     public static List<QuickhackProtocol> getQueuedCombo() {
         return Collections.unmodifiableList(QUEUED_COMBO);
     }
 
-    public static QuickhackProtocol[] getCurrentOptions() {
-        return lockedEntityId >= 0 ? QuickhackProtocol.entityProtocols() : QuickhackProtocol.worldDirectives();
+    public static int getCurrentOptionCount() {
+        if (lockedEntityId >= 0) {
+            return QuickhackProtocol.entityProtocols().length;
+        }
+        if (unsealSubmenuOpen) {
+            // Row 0 = Unseal All, Rows 1..N = individual sealed species
+            return 1 + SovereignClientState.getQuarantinedTypes().size();
+        }
+        return QuickhackProtocol.worldDirectives().length;
     }
 
     public static void updateHoldState(boolean isKeyDown) {
@@ -72,6 +89,8 @@ public final class QuickhackClientController {
 
     private static void beginSession(Minecraft mc) {
         active = true;
+        unsealSubmenuOpen = false;
+        submenuSelectedIndex = 0;
         QUEUED_COMBO.clear();
         selectedIndex = 0;
         lockedEntityId = -1;
@@ -81,6 +100,13 @@ public final class QuickhackClientController {
     }
 
     private static void refreshTargetLock(Minecraft mc) {
+        if (unsealSubmenuOpen) {
+            if (SovereignClientState.getQuarantinedTypes().isEmpty()) {
+                unsealSubmenuOpen = false;
+                submenuSelectedIndex = 0;
+            }
+            return;
+        }
         // Keep current entity lock once player has queued protocols for it so combo building never slips!
         if (!QUEUED_COMBO.isEmpty() && lockedEntityId >= 0) {
             Entity existing = mc.level.getEntity(lockedEntityId);
@@ -121,6 +147,8 @@ public final class QuickhackClientController {
         QUEUED_COMBO.clear();
         lockedEntityId = -1;
         selectedIndex = 0;
+        unsealSubmenuOpen = false;
+        submenuSelectedIndex = 0;
     }
 
     public static void cancelSession() {
@@ -128,6 +156,8 @@ public final class QuickhackClientController {
             return;
         }
         active = false;
+        unsealSubmenuOpen = false;
+        submenuSelectedIndex = 0;
         QUEUED_COMBO.clear();
         lockedEntityId = -1;
         selectedIndex = 0;
@@ -138,12 +168,16 @@ public final class QuickhackClientController {
         if (!active) {
             return false;
         }
-        QuickhackProtocol[] options = getCurrentOptions();
-        if (options.length == 0) {
+        int total = getCurrentOptionCount();
+        if (total == 0) {
             return true;
         }
         int dir = scrollDelta > 0 ? -1 : 1;
-        selectedIndex = Math.floorMod(selectedIndex + dir, options.length);
+        if (isUnsealSubmenuOpen()) {
+            submenuSelectedIndex = Math.floorMod(submenuSelectedIndex + dir, total);
+        } else {
+            selectedIndex = Math.floorMod(selectedIndex + dir, total);
+        }
         SovereignAudioEngine.play(SovereignAudioEngine.Sfx.QUICKHACK_SELECT);
         return true;
     }
@@ -156,19 +190,66 @@ public final class QuickhackClientController {
         if (action != 1) {
             return true;
         }
-        QuickhackProtocol[] options = getCurrentOptions();
-        if (selectedIndex < 0 || selectedIndex >= options.length) {
+
+        // Handle Level-2 Granular Unseal Submenu!
+        if (isUnsealSubmenuOpen()) {
+            if (button == 1) { // Right-Click: collapse submenu back to Level-1!
+                unsealSubmenuOpen = false;
+                submenuSelectedIndex = 0;
+                SovereignAudioEngine.play(SovereignAudioEngine.Sfx.QUICKHACK_SELECT);
+                return true;
+            }
+            if (button == 0) { // Left-Click: unseal all (row 0) or specific species (row 1..N)
+                List<String> sealed = SovereignClientState.getQuarantinedTypes();
+                if (submenuSelectedIndex == 0) {
+                    Services.PLATFORM.sendToServer(new C2SQuickhackPacket(
+                            C2SQuickhackPacket.Mode.WORLD_DIRECTIVE, -1, List.of(QuickhackProtocol.CLEAR_QUARANTINE)));
+                    unsealSubmenuOpen = false;
+                    active = false;
+                } else {
+                    int idx = submenuSelectedIndex - 1;
+                    if (idx >= 0 && idx < sealed.size()) {
+                        Services.PLATFORM.sendToServer(new C2SQuickhackPacket(
+                                C2SQuickhackPacket.Mode.UNSEAL_SPECIES, -1, List.of(), sealed.get(idx)));
+                        // Keep submenu open if more species remain so you can pick multiple cleanly!
+                        if (sealed.size() <= 1) {
+                            unsealSubmenuOpen = false;
+                            active = false;
+                        } else {
+                            submenuSelectedIndex = Math.min(submenuSelectedIndex, sealed.size() - 1);
+                        }
+                    }
+                }
+                SovereignAudioEngine.play(SovereignAudioEngine.Sfx.QUICKHACK_UPLOAD);
+                return true;
+            }
             return true;
         }
-        QuickhackProtocol chosen = options[selectedIndex];
 
-        if (button == 0) { // Left Click: Queue protocol (entity) OR execute world directive immediately!
+        int total = getCurrentOptionCount();
+        if (selectedIndex < 0 || selectedIndex >= total) {
+            return true;
+        }
+
+        if (button == 0) { // Left Click: Queue protocol (entity) OR open submenu / execute world directive!
             if (lockedEntityId >= 0) {
+                QuickhackProtocol chosen = QuickhackProtocol.entityProtocols()[selectedIndex];
                 if (QUEUED_COMBO.size() < MAX_COMBO_QUEUE) {
                     QUEUED_COMBO.add(chosen);
                     SovereignAudioEngine.play(SovereignAudioEngine.Sfx.QUICKHACK_UPLOAD);
                 }
             } else {
+                QuickhackProtocol chosen = QuickhackProtocol.worldDirectives()[selectedIndex];
+                if (chosen == QuickhackProtocol.CLEAR_QUARANTINE) {
+                    if (!SovereignClientState.getQuarantinedTypes().isEmpty()) {
+                        unsealSubmenuOpen = true;
+                        submenuSelectedIndex = 0;
+                        SovereignAudioEngine.play(SovereignAudioEngine.Sfx.QUICKHACK_SELECT);
+                    } else {
+                        SovereignAudioEngine.play(SovereignAudioEngine.Sfx.QUICKHACK_SELECT);
+                    }
+                    return true;
+                }
                 Services.PLATFORM.sendToServer(new C2SQuickhackPacket(
                         C2SQuickhackPacket.Mode.WORLD_DIRECTIVE, -1, List.of(chosen)));
                 SovereignAudioEngine.play(SovereignAudioEngine.Sfx.QUICKHACK_UPLOAD);

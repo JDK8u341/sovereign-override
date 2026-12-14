@@ -14,6 +14,7 @@ public enum QuickhackProtocol {
     ORBITAL_LANCE(TargetContext.ENTITY, "天基光矛", "protocol.sovereign_override.orbital_lance", false, SovereignFeature.ORBITAL_LANCE),
     WRATH_OF_HEAVEN(TargetContext.ENTITY, "天道的怒火", "protocol.sovereign_override.wrath_of_heaven", true, SovereignFeature.WRATH_OF_HEAVEN),
     EXECUTION_PURGE(TargetContext.ENTITY, "贴脸处决", "protocol.sovereign_override.execution_purge", true, SovereignFeature.EXECUTION),
+    SEAL_SPECIES(TargetContext.ENTITY, "概念封印", "protocol.sovereign_override.seal_species", true, SovereignFeature.EXECUTION),
 
     // --- Sky / Open-Air Self & World Directives (instant execute/toggle) ---
     TRUE_SIGHT_SWEEP(TargetContext.WORLD, "现实重构波", "protocol.sovereign_override.true_sight_sweep", false, SovereignFeature.ASCEND),
@@ -21,6 +22,7 @@ public enum QuickhackProtocol {
     TOGGLE_SANDEVISTAN(TargetContext.WORLD, "斯安威斯坦", "protocol.sovereign_override.sandevistan", false, SovereignFeature.SANDEVISTAN),
     TOGGLE_STEALTH_FLIGHT(TargetContext.WORLD, "主权浮空", "protocol.sovereign_override.stealth_flight", false, SovereignFeature.ASCEND),
     REALITY_ROLLBACK(TargetContext.WORLD, "现实回滚", "protocol.sovereign_override.reality_rollback", false, SovereignFeature.REALITY_ROLLBACK),
+    CLEAR_QUARANTINE(TargetContext.WORLD, "解除封印", "protocol.sovereign_override.clear_quarantine", false, SovereignFeature.EXECUTION),
     TRACE_RECENT_HOSTILE(TargetContext.WORLD, "溯源反杀", "protocol.sovereign_override.trace_hostile", true, SovereignFeature.ORBITAL_LANCE);
 
     public enum TargetContext {
@@ -65,14 +67,14 @@ public enum QuickhackProtocol {
     public static QuickhackProtocol[] entityProtocols() {
         return new QuickhackProtocol[]{
                 DEPRIVILEGE, HIJACK_FREEZE, HIJACK_FLEE, HIJACK_INFIGHT,
-                GRAV_SLAM, ORBITAL_LANCE, WRATH_OF_HEAVEN, EXECUTION_PURGE
+                GRAV_SLAM, ORBITAL_LANCE, WRATH_OF_HEAVEN, EXECUTION_PURGE, SEAL_SPECIES
         };
     }
 
     public static QuickhackProtocol[] worldDirectives() {
         return new QuickhackProtocol[]{
                 TRUE_SIGHT_SWEEP, TOGGLE_PHASE_WALK, TOGGLE_SANDEVISTAN,
-                TOGGLE_STEALTH_FLIGHT, REALITY_ROLLBACK, TRACE_RECENT_HOSTILE
+                TOGGLE_STEALTH_FLIGHT, REALITY_ROLLBACK, CLEAR_QUARANTINE, TRACE_RECENT_HOSTILE
         };
     }
 }

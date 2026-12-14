@@ -113,6 +113,10 @@ public final class QuickhackChainExecutor {
             case ORBITAL_LANCE -> SmartOrbitalLanceEngine.launchSmartLance(player, target, false);
             case WRATH_OF_HEAVEN -> SmartOrbitalLanceEngine.launchSmartLance(player, target, true);
             case EXECUTION_PURGE -> CombatActionEngine.performPointBlankExecution(player, target);
+            case SEAL_SPECIES -> {
+                EntityControlRegistry.hardPurge(level, target, player, EntityControlRegistry.defaultQuarantineSeconds());
+                SovereignStateManager.syncToClient(player);
+            }
             default -> executeWorldDirective(player, protocol);
         }
     }
@@ -159,6 +163,12 @@ public final class QuickhackChainExecutor {
                 int restored = RealitySnapshotManager.rollbackLatest(player.serverLevel(), player);
                 TelemetryBus.reportAction(player, TelemetryType.REALITY_ROLLBACK,
                         restored > 0 ? "已时光倒流复原 " + restored + " 个方块" : "当前没有可回滚的地形快照");
+            }
+            case CLEAR_QUARANTINE -> {
+                int cleared = EntityControlRegistry.clearQuarantine();
+                SovereignStateManager.syncToClient(player);
+                TelemetryBus.reportAction(player, TelemetryType.RESPAWN_SUPPRESSED,
+                        cleared > 0 ? "已解除全部 " + cleared + " 项物种封印，怪物恢复正常刷新" : "当前没有任何封印中的物种");
             }
             case TRACE_RECENT_HOSTILE -> {
                 ServerLevel level = player.serverLevel();

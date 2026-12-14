@@ -53,7 +53,8 @@ public final class SovereignDamageEngine {
                 }
 
                 if (nextHp <= 0.0F) {
-                    EntityControlRegistry.hardPurge(level, living, attacker, EntityControlRegistry.defaultQuarantineSeconds());
+                    // Combat kills NEVER ban species respawning (0s quarantine, only silent 0.5s anti-death-clone guard)
+                    EntityControlRegistry.hardPurge(level, living, attacker, 0);
                 }
             } else {
                 // Non-living hostile entity (e.g. malicious projectile / custom scripted horror entity)

@@ -77,8 +77,12 @@ public record C2SActionPacket(Action action, int targetEntityId, int extraArg) i
                 }
                 Entity target = level.getEntity(targetEntityId);
                 if (target != null) {
-                    int quarantine = extraArg >= 0 ? extraArg : EntityControlRegistry.defaultQuarantineSeconds();
+                    // Quick V-key purge erases THIS target cleanly without banning species unless extraArg > 0
+                    int quarantine = Math.max(0, extraArg);
                     EntityControlRegistry.hardPurge(level, target, player, quarantine);
+                    if (quarantine > 0) {
+                        SovereignStateManager.syncToClient(player);
+                    }
                 }
             }
             case SOVEREIGN_STRIKE -> {

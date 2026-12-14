@@ -16,7 +16,7 @@ import java.util.concurrent.atomic.AtomicLong;
  * client HUD feedback and Sovereign Override energy charges.
  */
 public final class TelemetryBus {
-    private static final long THROTTLE_WINDOW_MS = 500L;
+    private static final long THROTTLE_WINDOW_MS = 2500L;
     private static final Map<String, ThrottleBucket> THROTTLE_MAP = new ConcurrentHashMap<>();
     private static final AtomicLong TOTAL_INTERCEPTS = new AtomicLong(0L);
 

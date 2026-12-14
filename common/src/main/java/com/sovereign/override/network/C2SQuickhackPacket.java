@@ -5,7 +5,11 @@ import com.sovereign.override.core.QuickhackChainExecutor;
 import com.sovereign.override.core.QuickhackProtocol;
 import com.sovereign.override.core.SovereignFeature;
 import com.sovereign.override.core.SovereignPermissions;
+import com.sovereign.override.core.SovereignStateManager;
 import com.sovereign.override.core.TimeDilationManager;
+import com.sovereign.override.defense.EntityControlRegistry;
+import com.sovereign.override.defense.TelemetryBus;
+import com.sovereign.override.defense.TelemetryType;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
@@ -16,7 +20,8 @@ import java.util.List;
 public record C2SQuickhackPacket(
         Mode mode,
         int targetEntityId,
-        List<QuickhackProtocol> protocols
+        List<QuickhackProtocol> protocols,
+        String extraTag
 ) implements SovereignPacket {
     public static final ResourceLocation ID = SovereignConstants.id("c2s_quickhack");
 
@@ -24,7 +29,12 @@ public record C2SQuickhackPacket(
         BEGIN_HOLD,
         END_HOLD,
         EXECUTE_CHAIN,
-        WORLD_DIRECTIVE
+        WORLD_DIRECTIVE,
+        UNSEAL_SPECIES
+    }
+
+    public C2SQuickhackPacket(Mode mode, int targetEntityId, List<QuickhackProtocol> protocols) {
+        this(mode, targetEntityId, protocols, "");
     }
 
     @Override
@@ -40,6 +50,7 @@ public record C2SQuickhackPacket(
         for (QuickhackProtocol p : protocols) {
             buf.writeEnum(p);
         }
+        buf.writeUtf(extraTag != null ? extraTag : "", 128);
     }
 
     public static C2SQuickhackPacket decode(FriendlyByteBuf buf) {
@@ -50,7 +61,8 @@ public record C2SQuickhackPacket(
         for (int i = 0; i < count; i++) {
             list.add(buf.readEnum(QuickhackProtocol.class));
         }
-        return new C2SQuickhackPacket(m, entityId, list);
+        String tag = buf.readUtf(128);
+        return new C2SQuickhackPacket(m, entityId, list, tag);
     }
 
     public void handleServer(ServerPlayer player) {
@@ -74,6 +86,18 @@ public record C2SQuickhackPacket(
                 TimeDilationManager.setQuickhackHold(player, false);
                 for (QuickhackProtocol p : protocols) {
                     QuickhackChainExecutor.executeWorldDirective(player, p);
+                }
+            }
+            case UNSEAL_SPECIES -> {
+                TimeDilationManager.setQuickhackHold(player, false);
+                if (!SovereignPermissions.canUse(player, SovereignFeature.EXECUTION) || extraTag == null || extraTag.isEmpty()) {
+                    return;
+                }
+                ResourceLocation typeId = ResourceLocation.tryParse(extraTag);
+                if (typeId != null && EntityControlRegistry.unsealEntityType(typeId)) {
+                    SovereignStateManager.syncToClient(player);
+                    TelemetryBus.reportAction(player, TelemetryType.RESPAWN_SUPPRESSED,
+                            "已单独解封物种：" + typeId.getPath() + "（恢复正常刷新）");
                 }
             }
         }

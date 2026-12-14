@@ -1,5 +1,6 @@
 package com.sovereign.override.core;
 
+import com.sovereign.override.defense.EntityControlRegistry;
 import com.sovereign.override.network.S2CStateSyncPacket;
 import com.sovereign.override.network.S2CVfxPacket;
 import com.sovereign.override.platform.Services;
@@ -156,7 +157,8 @@ public final class SovereignStateManager {
                 data.stealthFlight,
                 data.trueSight,
                 data.lastStandWindowActive,
-                data.overrideCharge
+                data.overrideCharge,
+                EntityControlRegistry.getQuarantinedTypeIds()
         ));
     }
 

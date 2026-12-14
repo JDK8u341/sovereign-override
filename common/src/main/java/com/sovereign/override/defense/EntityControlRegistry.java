@@ -65,6 +65,7 @@ public final class EntityControlRegistry {
         public final ResourceLocation entityTypeId;
         public final long expiresAtEpochMs;
         public final AtomicInteger suppressedCount = new AtomicInteger(0);
+        public volatile long lastNotifiedMs = 0L;
         @Nullable
         public final UUID lastExecutor;
 
@@ -78,6 +79,8 @@ public final class EntityControlRegistry {
     private static final Set<UUID> STRIPPED_ENTITIES = ConcurrentHashMap.newKeySet();
     private static final Map<UUID, HijackState> HIJACKED_ENTITIES = new ConcurrentHashMap<>();
     private static final Set<UUID> PURGING_ENTITIES = ConcurrentHashMap.newKeySet();
+    // Silent 0.5s micro-guard preventing cursed mobs from spawning clones inside remove()/onRemovedFromWorld()
+    private static final Map<ResourceLocation, Long> SILENT_CLONE_GUARD = new ConcurrentHashMap<>();
     private static final Map<ResourceLocation, QuarantineEntry> QUARANTINED_TYPES = new ConcurrentHashMap<>();
 
     private EntityControlRegistry() {}
@@ -252,10 +255,14 @@ public final class EntityControlRegistry {
         HIJACKED_ENTITIES.remove(uuid);
         ThreatIntelligence.learnHostileEntity(target);
 
-        // 2. Register Quarantine BEFORE removal so static-hook resurrections on removal get vaporized instantly!
-        if (quarantineSeconds > 0 && typeId != null && !"minecraft:player".equals(typeId.toString())) {
-            long expiresAt = System.currentTimeMillis() + (quarantineSeconds * 1000L);
-            QUARANTINED_TYPES.put(typeId, new QuarantineEntry(typeId, expiresAt, executor != null ? executor.getUUID() : null));
+        // 2. Always apply a silent 500ms anti-death-clone guard so cursed remove() hooks can't clone on death,
+        //    and ONLY register long-term species Quarantine when explicitly requested (quarantineSeconds > 0)!
+        if (typeId != null && !"minecraft:player".equals(typeId.toString())) {
+            SILENT_CLONE_GUARD.put(typeId, System.currentTimeMillis() + 500L);
+            if (quarantineSeconds > 0) {
+                long expiresAt = System.currentTimeMillis() + (quarantineSeconds * 1000L);
+                QUARANTINED_TYPES.put(typeId, new QuarantineEntry(typeId, expiresAt, executor != null ? executor.getUUID() : null));
+            }
         }
 
         // Visual burst on server (Phase 3 will add full wireframe collapse S2C VFX)
@@ -297,14 +304,17 @@ public final class EntityControlRegistry {
 
         if (executor != null) {
             String name = typeId != null ? typeId.getPath() : target.getName().getString();
-            String suffix = quarantineSeconds > 0 ? " · 反复活封印 " + quarantineSeconds + "秒" : "";
-            TelemetryBus.reportAction(executor, TelemetryType.ENTITY_PURGED, name + suffix);
+            if (quarantineSeconds > 0) {
+                TelemetryBus.reportAction(executor, TelemetryType.ENTITY_PURGED, name + " · 已手动封印 " + quarantineSeconds + "秒（指天可一键解封）");
+            } else {
+                TelemetryBus.reportAction(executor, TelemetryType.ENTITY_PURGED, name + " · 已彻底抹除");
+            }
         }
     }
 
     /**
      * Called at ServerLevel.addFreshEntity / PersistentEntitySectionManager.addNewEntity HEAD.
-     * Returns true if this entity type is currently quarantined and spawn MUST be cancelled.
+     * Returns true if this entity type is currently blocked by the 0.5s silent clone-guard or manual Quarantine.
      */
     public static boolean shouldSuppressSpawn(ServerLevel level, Entity entity) {
         if (entity == null || entity instanceof Player || SovereignInternalContext.isTrusted()) {
@@ -314,22 +324,34 @@ public final class EntityControlRegistry {
         if (typeId == null) {
             return false;
         }
+        long now = System.currentTimeMillis();
+
+        // 1) Silent 500ms micro-guard against death-hook clone exploits (NEVER notifies or spams!)
+        Long cloneGuardUntil = SILENT_CLONE_GUARD.get(typeId);
+        if (cloneGuardUntil != null) {
+            if (now <= cloneGuardUntil) {
+                return true;
+            }
+            SILENT_CLONE_GUARD.remove(typeId);
+        }
+
+        // 2) Manual long-term species Quarantine (strictly non-spammy: notifies at most once per 30s!)
         QuarantineEntry entry = QUARANTINED_TYPES.get(typeId);
         if (entry == null) {
             return false;
         }
-        if (System.currentTimeMillis() > entry.expiresAtEpochMs) {
+        if (now > entry.expiresAtEpochMs) {
             QUARANTINED_TYPES.remove(typeId);
             return false;
         }
 
         int count = entry.suppressedCount.incrementAndGet();
-        if (entry.lastExecutor != null) {
+        if (entry.lastExecutor != null && (entry.lastNotifiedMs == 0L || now - entry.lastNotifiedMs > 30_000L)) {
+            entry.lastNotifiedMs = now;
             ServerPlayer executor = level.getServer().getPlayerList().getPlayer(entry.lastExecutor);
             if (executor != null) {
-                CallerInspector.CallerOrigin origin = CallerInspector.identifyExternalCaller();
-                TelemetryBus.reportIntercept(executor, TelemetryType.RESPAWN_SUPPRESSED,
-                        "已拦截 " + typeId.getPath() + " 复活企图（累计 x" + count + "）", origin, 2.0F);
+                TelemetryBus.reportAction(executor, TelemetryType.RESPAWN_SUPPRESSED,
+                        typeId.getPath() + " 封印生效中（已静默拦截 x" + count + "）");
             }
         }
         return true;
@@ -341,8 +363,34 @@ public final class EntityControlRegistry {
         return Collections.unmodifiableMap(QUARANTINED_TYPES);
     }
 
-    public static void clearQuarantine() {
+    public static List<String> getQuarantinedTypeIds() {
+        long now = System.currentTimeMillis();
+        QUARANTINED_TYPES.entrySet().removeIf(e -> now > e.getValue().expiresAtEpochMs);
+        return QUARANTINED_TYPES.keySet().stream()
+                .map(ResourceLocation::toString)
+                .sorted()
+                .toList();
+    }
+
+    public static boolean unsealEntityType(ResourceLocation typeId) {
+        if (typeId == null) {
+            return false;
+        }
+        SILENT_CLONE_GUARD.remove(typeId);
+        return QUARANTINED_TYPES.remove(typeId) != null;
+    }
+
+    public static int getQuarantinedCount() {
+        long now = System.currentTimeMillis();
+        QUARANTINED_TYPES.entrySet().removeIf(e -> now > e.getValue().expiresAtEpochMs);
+        return QUARANTINED_TYPES.size();
+    }
+
+    public static int clearQuarantine() {
+        int removed = QUARANTINED_TYPES.size();
         QUARANTINED_TYPES.clear();
+        SILENT_CLONE_GUARD.clear();
+        return removed;
     }
 
     public static int defaultQuarantineSeconds() {
@@ -353,6 +401,7 @@ public final class EntityControlRegistry {
         STRIPPED_ENTITIES.clear();
         HIJACKED_ENTITIES.clear();
         PURGING_ENTITIES.clear();
+        SILENT_CLONE_GUARD.clear();
         QUARANTINED_TYPES.clear();
     }
 }

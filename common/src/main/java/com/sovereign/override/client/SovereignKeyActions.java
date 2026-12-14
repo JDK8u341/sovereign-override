@@ -87,7 +87,7 @@ public final class SovereignKeyActions {
     public static void triggerPurgeCrosshairTarget() {
         Entity target = findClientCrosshairEntity(48.0D);
         if (target != null) {
-            Services.PLATFORM.sendToServer(new C2SActionPacket(C2SActionPacket.Action.HARD_PURGE_TARGET, target.getId(), -1));
+            Services.PLATFORM.sendToServer(new C2SActionPacket(C2SActionPacket.Action.HARD_PURGE_TARGET, target.getId(), 0));
         }
     }
 
